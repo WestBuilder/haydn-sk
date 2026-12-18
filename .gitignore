@@ -1,0 +1,5 @@
+release/*/*.img
+release/*/*.img.sha256
+reference/skyward-r13/target/
+**/__pycache__/
+*.pyc
