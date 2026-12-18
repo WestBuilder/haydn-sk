@@ -11,10 +11,38 @@
 
 ## 官方 boot 版本
 
-输入：官方 `OS1.0.15.0.UKKCNXM` 的 `images/boot.img`，SHA-256 `12039da95333f2186ed507e7f405b7be4d8f7336f5c61c05e11d3df7bb3eb7e1`，内核 5.4.274-qgki-gcc3ec22f5061。
+输入：官方 `OS1.0.15.0.UKKCNXM` 的 `images/boot.img`，SHA-256 `12039da95333f2186ed507e7f405b7be4d8f7336f5c61c05e11d3df7bb3eb7e1`，内核 5.4.274-qgki-gcc3ec22f5061；配套 `vendor_boot.img`。
 
-构建时需要把官方 boot 头和内核原样保留，只替换 recovery ramdisk 为 SK 环境，并适配其 ramdisk 模块布局（官方为 `vendor/lib/modules/`，不是旧底的 `vendor/lib/modules/1.1/`）。
+使用通用注入工具构建：
+
+```text
+python tools/inject_boot.py \
+  --stock D:/Download/1/2/3/images/boot.img \
+  --vendor-boot D:/Download/1/2/3/images/vendor_boot.img \
+  --sk-image release/R13/SK-haydn.img \
+  -o release/Official-Boot/SK-haydn-official-5.4.274.img
+```
+
+当前产物 `release/Official-Boot/SK-haydn-official-5.4.274.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）已离线生成并通过镜像结构/刷入脚本检查，内核与官方 boot 完全一致；但官方 stock ramdisk 没有 TWRP 的 keymaster/gatekeeper 服务栈，且缺少触摸/电量模块，实机 FBE 解密和触摸可能不可用，详见 `docs/BOOT_INJECT.md`。
 
 ## R14（6.18 内核）
 
-见 `docs/KERNEL_6.18.md`。
+使用 `momo54181/android_kernel_xiaomi_sm8350_haydn-6.18` 的发布资产：
+
+- 内核：release `v6.18.65-82mod` 的 `Haydn-6.18.65-82mod-AnyKernel3.zip` 内 `Image`
+  （SHA-256 `6c49e252fb2651723765065cb8688f798641017c5e7041e678fd3a95cacdf92b`）。
+- 模块：同 release 的 `vendor_boot.img`（82 个 6.18 模块）和 `boot.img`。
+- 构建命令：
+
+```text
+python tools/inject_boot.py \
+  --stock <haydn-boot-v3-base.img> \
+  --kernel Image \
+  --vendor-boot vendor_boot-6.18.img \
+  --sk-image release/R13/SK-haydn.img \
+  -o release/R14/SK-haydn-R14.img
+```
+
+当前已生成候选镜像 `release/R14/SK-haydn-R14.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`），内核与模块 vermagic 均为 `6.18.65-android17-5-g18a4cdc8899c`，但尚未实机验证。
+
+注意：release 资产文件外层带 multipart 表单头，下载后需从 `VNDRBOOT`/`ANDROID!` 魔数处截取原始镜像长度后再使用。

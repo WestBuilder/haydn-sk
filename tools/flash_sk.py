@@ -20,6 +20,7 @@ DEFAULT_IMAGE = HERE / 'SK-haydn.img'
 SIZE = 201326592
 PAGE = 4096
 MODEL_TAG = b'haydn-sk/model-haydn/1'
+INJECTED_TAG = b'haydn-sk/injected-haydn/1'
 REQUIRED_PARTITION_SIZE = 0xC000000
 ADB_PROPS = ('ro.product.device', 'ro.product.vendor.device', 'ro.build.product',
              'ro.boot.slot_suffix', 'ro.mi.os.version.incremental')
@@ -54,9 +55,9 @@ def check_image(image):
         raise Refused('镜像与 .sha256 不一致，文件可能损坏或被替换')
     with open(image, 'rb') as stream:
         stream.seek(SIZE - PAGE)
-        tag = stream.read(len(MODEL_TAG))
-    if tag != MODEL_TAG:
-        raise Refused('镜像尾部不是 haydn SK 签名记录，已拒绝')
+        tag = stream.read(max(len(MODEL_TAG), len(INJECTED_TAG)))
+    if not tag.startswith((MODEL_TAG, INJECTED_TAG)):
+        raise Refused('镜像尾部不是 haydn SK 签名或注入记录，已拒绝')
     return digest
 
 

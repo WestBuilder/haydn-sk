@@ -6,6 +6,7 @@
 - 官方/官改系统的 **FBE + metadata encryption + 锁屏密码** 解密。
 - 刷完 ROM 后默认自动保留并回刷 SK（`retain_sk`）。
 - 统一刷入镜像：只按机型 `haydn` 判断，不按系统版本、底包或哈希拒绝。
+- 通用 **K40 Pro boot 注入工具**：任意 192 MiB boot v3 可现场合并 SK，不必等待固定适配。
 - 正在接入 momo54181 的 **Linux 6.18 haydn 内核**（R14）。
 
 ## 版本
@@ -13,10 +14,21 @@
 | 版本 | 内核 | 状态 | 说明 |
 |---|---|---|---|
 | R13 | 5.4.302 (HoshinoNeko) | 已实机验证 | OS1.0.15 FBE 无密码自动解密已通过；保留/回刷 SK 保留；带 Rust SKD5 helper 和明文 `/data` 兜底 |
-| R14 | 6.18.65 (momo54181) | 接入中 | 使用 `momo54181/android_kernel_xiaomi_sm8350_haydn-6.18` 内核及其模块 |
-| Official-Boot | 官方 `OS1.0.15.0.UKKCNXM` boot (5.4.274) | 接入中 | 基于官方 `D:\Download\1\2\3\images\boot.img` (`12039da9…`) 生成 SK 镜像 |
+| R14 | 6.18.65-android17 (momo54181) | 已生成镜像，待实机 | 使用 `momo54181` 6.18.65 内核 + 10 个匹配模块，嵌入 R13 SK ramdisk；镜像 SHA-256 `09d801a9…` |
+| Official-Boot | 官方 `OS1.0.15.0.UKKCNXM` boot (5.4.274) | 已生成镜像，待实机 | 保留官方内核/头；通过 `inject_boot.py` 注入 SK，缺少触摸/电量模块与 TWRP keymaster 栈，SHA-256 `3d46f901…` |
 
 当前可刷 R13 镜像位于 `release/R13/SK-haydn.img`（SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`）。
+R14 镜像位于 `release/R14/SK-haydn-R14.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`）。
+官方 boot 注入镜像位于 `release/Official-Boot/SK-haydn-official-5.4.274.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）。
+
+## 通用 boot 注入
+
+```text
+python tools/inject_boot.py --stock stock-boot.img --sk-image release/R13/SK-haydn.img \
+  --vendor-boot vendor_boot.img -o SK-haydn-injected.img
+```
+
+详见 `docs/BOOT_INJECT.md`。工具保留目标内核和模块布局，动态生成启动脚本；目标缺少模块时会在输出中列出警告。
 
 ## 刷入
 
