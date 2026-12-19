@@ -1,4 +1,4 @@
-"""Flash SK-haydn.img to any haydn device (Redmi K40 Pro / Mi 11i).
+"""Flash SK-haydn-R13-SK.img to any haydn device (Redmi K40 Pro / Mi 11i).
 
 Only the model gates the write: no serial number, slot, ROM build or kernel
 hash is hardcoded. Through ADB the script checks that the device is haydn and
@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_IMAGE = HERE / 'SK-haydn.img'
+DEFAULT_IMAGE = HERE / 'SK-haydn-R13-SK.img'
 SIZE = 201326592
 PAGE = 4096
 MODEL_TAG = b'haydn-sk/model-haydn/1'
@@ -219,7 +219,7 @@ def parse_args(argv):
     parser.add_argument('--both-slots', action='store_true', help='Flash both boot_a and boot_b')
     parser.add_argument('--slot', choices=('a', 'b'), help='Flash this slot instead of the current one')
     parser.add_argument('--serial', help='Device serial for adb/fastboot (optional)')
-    parser.add_argument('--image', type=Path, default=DEFAULT_IMAGE, help='Path to SK-haydn.img')
+    parser.add_argument('--image', type=Path, default=DEFAULT_IMAGE, help='Path to SK-haydn-R13-SK.img')
     parser.add_argument('--skip-adb', action='store_true', help='Device is already in fastboot')
     parser.add_argument('--allow-unknown-os', action='store_true',
                         help='Accepted for compatibility; the system version never blocks a flash')
@@ -291,20 +291,20 @@ class FakeRunner:
 
 class SelfTest(unittest.TestCase):
     def options(self, *extra):
-        return parse_args(['--image', str(HERE / 'SK-haydn.img'), *extra])
+        return parse_args(['--image', str(HERE / 'SK-haydn-R13-SK.img'), *extra])
 
     def fake_image(self):
         import tempfile
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        path = Path(folder.name) / 'SK-haydn.img'
+        path = Path(folder.name) / 'SK-haydn-R13-SK.img'
         with path.open('wb') as stream:
             stream.truncate(SIZE - PAGE)
             stream.seek(SIZE - PAGE)
             stream.write(MODEL_TAG)
             stream.truncate(SIZE)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        Path(str(path) + '.sha256').write_text(f'{digest}  SK-haydn.img\n', encoding='ascii')
+        Path(str(path) + '.sha256').write_text(f'{digest}  SK-haydn-R13-SK.img\n', encoding='ascii')
         return path, digest
 
     def test_check_mode_reports_device_without_writing(self):
@@ -419,7 +419,7 @@ class SelfTest(unittest.TestCase):
             stream.write(b'X' * len(MODEL_TAG))
         sidecar = Path(str(image) + '.sha256')
         digest = sha256_file(image)
-        sidecar.write_text(f'{digest}  SK-haydn.img\n', encoding='ascii')
+        sidecar.write_text(f'{digest}  SK-haydn-R13-SK.img\n', encoding='ascii')
         options = parse_args(['--image', str(image), '--flash'])
         with self.assertRaisesRegex(Refused, '签名'):
             run_flow(FakeRunner(), options, log=lambda *a, **k: None)

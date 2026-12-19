@@ -9,7 +9,7 @@ Redmi K40 Pro / Mi 11i（`haydn`）使用 **Virtual A/B** 分区方案，没有�
 ## 本项目的适配要点
 
 1. **单 boot 分区 SK 启动**
-   - 直接制作 192 MiB 的 `boot` 镜像（`SK-haydn.img`），保留原机 boot 头和内核，替换 ramdisk 为 SK 恢复环境。
+   - 直接制作 192 MiB 的 `boot` 镜像（`SK-haydn-R13-SK.img`），保留原机 boot 头和内核，替换 ramdisk 为 SK 恢复环境。
    - `init` 服务改为 `/system/bin/skyward --sk-direct`，保留原 recovery socket/domain；`recovery` 服务 `disabled + oneshot`。
    - 同时保留 `sk_prepare` 一次性启动脚本，按依赖顺序加载 recovery 所需模块并设置属性。
 

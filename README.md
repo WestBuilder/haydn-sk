@@ -17,20 +17,20 @@
 | R14 | 6.18.65-android17 (momo54181) | 已生成镜像，待实机 | 使用 `momo54181` 6.18.65 内核 + 10 个匹配模块，嵌入 R13 SK ramdisk；镜像 SHA-256 `09d801a9…` |
 | Official-Boot | 官方 `OS1.0.15.0.UKKCNXM` boot (5.4.274) | 已生成镜像，待实机 | 保留官方内核/头；通过 `inject_boot.py` 注入 SK，缺少触摸/电量模块与 TWRP keymaster 栈，SHA-256 `3d46f901…` |
 
-当前可刷 R13 镜像位于 `release/R13-stable-5.4.302/SK-haydn.img`（SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`）。
-R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`）。
-官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）。
+当前可刷 R13 镜像位于 `release/R13-stable-5.4.302/SK-haydn-R13-SK.img`（SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`）。
+R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`）。
+官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）。
 
 GitHub Release 直链（192 MiB 镜像 + `.sha256`）：
 
-- R13 稳定版：<https://github.com/WestBuilder/haydn-sk/releases/download/r13-stable-5.4.302/SK-haydn.img>
-- R14 6.18 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/r14-candidate-6.18.65/SK-haydn-R14.img>
-- OfficialBoot 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/officialboot-candidate-5.4.274/SK-haydn-official-5.4.274.img>
+- R13 稳定版：<https://github.com/WestBuilder/haydn-sk/releases/download/r13-stable-5.4.302/SK-haydn-R13-SK.img>
+- R14 6.18 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/r14-candidate-6.18.65/SK-haydn-R14-SK.img>
+- OfficialBoot 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/officialboot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img>
 
 ## 通用 boot 注入
 
 ```text
-python tools/inject_boot.py --stock stock-boot.img --sk-image release/R13-stable-5.4.302/SK-haydn.img \
+python tools/inject_boot.py --stock stock-boot.img --sk-image release/R13-stable-5.4.302/SK-haydn-R13-SK.img \
   --vendor-boot vendor_boot.img -o SK-haydn-injected.img
 ```
 
@@ -73,7 +73,7 @@ python tools/flash_sk.py --flash --both-slots
 - `reference/skyward-r13/`：R13 Rust 源码参考快照
 - `docs/`：上游贡献方案、6.18 内核说明、boot 注入和构建文档
 
-> **注意：刷入前先备份原 boot；若刷后不开机，请刷回原 boot。**
+> **注意：文件名带 `-SK.img` 后缀的都是注入 SK 的 recovery 镜像，不是官方原版 boot，不能用于恢复原厂 boot。刷入前先备份原 boot；若刷后不开机，请刷回原 boot。**
 
 ## 许可与致谢
 

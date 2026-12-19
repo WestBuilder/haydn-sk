@@ -12,13 +12,15 @@
 
 | 文件夹 | Release 页面 | 镜像直链 |
 |---|---|---|
-| `R13-stable-5.4.302` | <https://github.com/WestBuilder/haydn-sk/releases/tag/r13-stable-5.4.302> | <https://github.com/WestBuilder/haydn-sk/releases/download/r13-stable-5.4.302/SK-haydn.img> |
-| `R14-candidate-6.18.65` | <https://github.com/WestBuilder/haydn-sk/releases/tag/r14-candidate-6.18.65> | <https://github.com/WestBuilder/haydn-sk/releases/download/r14-candidate-6.18.65/SK-haydn-R14.img> |
-| `OfficialBoot-candidate-5.4.274` | <https://github.com/WestBuilder/haydn-sk/releases/tag/officialboot-candidate-5.4.274> | <https://github.com/WestBuilder/haydn-sk/releases/download/officialboot-candidate-5.4.274/SK-haydn-official-5.4.274.img> |
+| `R13-stable-5.4.302` | <https://github.com/WestBuilder/haydn-sk/releases/tag/r13-stable-5.4.302> | <https://github.com/WestBuilder/haydn-sk/releases/download/r13-stable-5.4.302/SK-haydn-R13-SK.img> |
+| `R14-candidate-6.18.65` | <https://github.com/WestBuilder/haydn-sk/releases/tag/r14-candidate-6.18.65> | <https://github.com/WestBuilder/haydn-sk/releases/download/r14-candidate-6.18.65/SK-haydn-R14-SK.img> |
+| `OfficialBoot-candidate-5.4.274` | <https://github.com/WestBuilder/haydn-sk/releases/tag/officialboot-candidate-5.4.274> | <https://github.com/WestBuilder/haydn-sk/releases/download/officialboot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img> |
 
 每个 Release 同时附带同名 `.sha256` 校验文件。
 
 ## 注意
+
+**所有版本文件名都以 `-SK.img` 结尾，表示这是注入了 SK 的 recovery 镜像，不是官方原版 `boot.img`，不能拿来恢复原厂 boot。** 恢复原厂请使用自己提前备份的 `boot.img` 或官方 fastboot 包里的 `boot.img`。
 
 **刷入前请先备份当前槽位的原 `boot.img`。若刷后不开机，请刷回原 `boot`。**
 
