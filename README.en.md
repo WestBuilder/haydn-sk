@@ -42,6 +42,22 @@ For an older image, back up `misc` and run this from recovery ADB:
 adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=32 count=1 conv=notrunc
 ```
 
+### Which slot should I flash: A or B?
+
+Check the current active slot and flash that slot:
+
+```text
+# In fastboot
+fastboot getvar current-slot
+# current-slot: a -> flash boot_a; current-slot: b -> flash boot_b
+
+# In Android or SK recovery
+adb shell getprop ro.boot.slot_suffix
+# _a -> boot_a; _b -> boot_b
+```
+
+`python tools/flash_sk.py --flash` uses the current slot automatically. The SK image itself is slot-agnostic, but **do not flash both slots or randomly switch slots with `fastboot --set-active`**: the inactive slot may not contain a complete system, `vendor_boot`, `dtbo`, or `vbmeta`, and switching to it can drop straight into fastboot. Reports of slot A getting stuck in fastboot while slot B works usually mean the device's active slot is actually B (A is an incomplete spare slot), or A's companion partitions do not match the image; flash the active slot reported by `current-slot`.
+
 ### System compatibility notes
 
 - **R14 6.18**: the SK recovery environment itself is verified; **the 6.18 kernel has only been verified flashing successfully on HyperOS 4 so far, and other systems remain untested**. On non-HyperOS 4 systems, it is not recommended as a daily boot image.
