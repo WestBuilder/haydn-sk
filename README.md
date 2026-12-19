@@ -1,5 +1,9 @@
 # Haydn SK — Skyward recovery for Redmi K40 Pro / Mi 11i (haydn)
 
+<p align="center">
+  <img src="docs/showcase.png" alt="Haydn SK 界面预览：启动动画、PIN 码、锁屏密码、图案、首页" width="100%">
+</p>
+
 一个面向 **haydn（Redmi K40 Pro / Mi 11i，M2012K11C）** 的 SK recovery 项目，重点解决：
 
 - K40 Pro 属于 **Virtual A/B**，没有独立 `recovery` 分区，recovery 只能从 `boot_a/boot_b` 启动（`boot.img` 自带 recovery ramdisk）。

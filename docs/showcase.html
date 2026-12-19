@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 820px; overflow: hidden; }
+  body {
+    background: #0b1220;
+    background-image: radial-gradient(900px 420px at 50% -10%, rgba(99,102,241,.22), transparent 70%),
+                      radial-gradient(700px 360px at 88% 110%, rgba(56,189,248,.10), transparent 70%);
+    color: #e2e8f0;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+    padding: 28px 70px 24px;
+  }
+  .top { height: 74px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: baseline; gap: 16px; }
+  .brand h1 { font-size: 34px; font-weight: 800; letter-spacing: .5px; color: #fff; }
+  .brand h1 span { color: #818cf8; }
+  .brand p { font-size: 15px; color: #94a3b8; }
+  .badge { font-size: 13px; color: #c7d2fe; border: 1px solid rgba(129,140,248,.45); background: rgba(79,70,229,.16); padding: 8px 14px; border-radius: 999px; }
+  .row { display: flex; gap: 25px; justify-content: center; margin-top: 10px; }
+  .item { width: 268px; }
+  .phone {
+    width: 268px; height: 604px; border-radius: 12px; overflow: hidden;
+    background: #f5f6f8; box-shadow: 0 20px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08);
+    position: relative; display: flex; flex-direction: column;
+  }
+  .cap { text-align: center; margin-top: 16px; font-size: 17px; color: #e2e8f0; letter-spacing: 1px; }
+  .status { height: 28px; padding: 7px 14px 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; color: #111827; }
+  .status .icons { letter-spacing: 1px; font-size: 9px; }
+  .splash { background: linear-gradient(145deg, #c7b6ff 0%, #e9b9e6 36%, #f6c6ee 55%, #b9ceff 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .splash .word { font-size: 39px; font-weight: 600; color: #7a2448; letter-spacing: .5px; }
+  .splash .sub { margin-top: 12px; font-size: 12px; letter-spacing: 3px; color: rgba(122,36,72,.62); }
+  .screen { flex: 1; display: flex; flex-direction: column; background: #f5f6f8; }
+  .nav { height: 52px; padding: 0 14px; display: flex; align-items: center; font-size: 25px; color: #1f2937; font-weight: 300; }
+  .unlock-title { text-align: center; margin-top: 2px; }
+  .unlock-title h2 { font-size: 18px; color: #111827; font-weight: 700; }
+  .unlock-title p { font-size: 10px; color: #9ca3af; margin-top: 7px; }
+  .nopin { text-align: center; color: #3b82f6; font-size: 11px; margin-top: 108px; }
+  .pinwrap { margin-top: 42px; display: grid; grid-template-columns: repeat(3, 58px); gap: 18px 20px; justify-content: center; }
+  .key { width: 58px; height: 58px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.07); display: flex; align-items: center; justify-content: center; font-size: 23px; color: #111827; font-weight: 500; }
+  .key.blue { background: #3b82f6; color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 4px 12px rgba(59,130,246,.35); }
+  .pinbottom { margin-top: 18px; padding: 0 42px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #3b82f6; }
+  .pinbottom .zero { width: 58px; height: 58px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.07); display: flex; align-items: center; justify-content: center; font-size: 23px; color: #111827; }
+  .pw-nopin { margin-top: auto; margin-bottom: 16px; text-align: center; color: #3b82f6; font-size: 11px; }
+  .keyboard { background: #d1d5db; padding: 9px 5px 12px; }
+  .krow { display: flex; justify-content: center; gap: 4px; margin-bottom: 7px; }
+  .k { height: 31px; flex: 1; background: #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #111827; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .k.mod { flex: 1.35; background: #adb5bd; font-size: 11px; }
+  .k.blue { background: #3b82f6; color: #fff; font-size: 11px; font-weight: 700; }
+  .patternwrap { margin-top: 166px; display: grid; grid-template-columns: repeat(3, 18px); gap: 76px 78px; justify-content: center; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; }
+  .patbottom { margin-top: auto; margin-bottom: 42px; text-align: center; color: #3b82f6; font-size: 11px; }
+  .home { background: #f2f3f5; padding: 0 10px 10px; }
+  .home .head { padding: 6px 6px 8px; }
+  .home .head h2 { font-size: 24px; color: #0f172a; font-weight: 700; letter-spacing: .2px; }
+  .card { background: #fff; border-radius: 15px; margin-bottom: 9px; overflow: hidden; box-shadow: 0 2px 7px rgba(15,23,42,.05); }
+  .dev { display: flex; align-items: center; padding: 9px 10px; }
+  .dev .ic { width: 29px; height: 29px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 15px; margin-right: 10px; }
+  .dev .txt { flex: 1; font-size: 12px; font-weight: 600; color: #111827; line-height: 1.3; }
+  .dev .txt small { display: block; font-size: 9px; color: #9ca3af; font-weight: 400; margin-top: 2px; }
+  .rowitem { height: 33px; padding: 0 10px; display: flex; align-items: center; font-size: 12px; color: #111827; }
+  .rowitem + .rowitem { border-top: 1px solid #f3f4f6; }
+  .rowitem .ic { width: 23px; height: 23px; border-radius: 6px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-right: 9px; flex: none; }
+  .rowitem .label { flex: 1; font-weight: 500; }
+  .rowitem .state { font-size: 10px; color: #9ca3af; margin-right: 5px; }
+  .chev { color: #cbd5e1; font-size: 14px; line-height: 1; }
+  .blue { background: #3b82f6; } .indigo { background: #6366f1; } .green { background: #22c55e; }
+  .violet { background: #8b5cf6; } .slate { background: #64748b; } .orange { background: #f97316; } .red { background: #ef4444; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <h1>Haydn <span>SK</span></h1>
+      <p>Redmi K40 Pro / Mi 11i · Virtual A/B · FBE 解密 · Linux 6.18 / 5.4</p>
+    </div>
+    <div class="badge">Skyward SK · 实机验证</div>
+  </div>
+
+  <div class="row">
+    <!-- 1 splash -->
+    <div class="item">
+      <div class="phone splash">
+        <div class="word">Skyward</div>
+        <div class="sub">HAYDN SK</div>
+      </div>
+      <div class="cap">启动动画</div>
+    </div>
+
+    <!-- 2 PIN -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
+        <div class="screen">
+          <div class="nav">‹</div>
+          <div class="unlock-title"><h2>输入锁屏 PIN 码</h2><p>解密后可查看本机文件</p></div>
+          <div class="nopin">暂不解密</div>
+          <div class="pinwrap">
+            <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+            <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+            <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+          </div>
+          <div class="pinbottom"><span>删除</span><div class="zero">0</div><div class="key blue" style="width:58px;height:58px;">解密</div></div>
+        </div>
+      </div>
+      <div class="cap">PIN 码</div>
+    </div>
+
+    <!-- 3 password -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
+        <div class="screen">
+          <div class="nav">‹</div>
+          <div class="unlock-title"><h2>输入锁屏密码</h2><p>解密后可查看本机文件</p></div>
+          <div class="pw-nopin">暂不解密</div>
+          <div class="keyboard">
+            <div class="krow"><div class="k">q</div><div class="k">w</div><div class="k">e</div><div class="k">r</div><div class="k">t</div><div class="k">y</div><div class="k">u</div><div class="k">i</div><div class="k">o</div><div class="k">p</div></div>
+            <div class="krow"><div class="k">a</div><div class="k">s</div><div class="k">d</div><div class="k">f</div><div class="k">g</div><div class="k">h</div><div class="k">j</div><div class="k">k</div><div class="k">l</div></div>
+            <div class="krow"><div class="k mod">⇧</div><div class="k">z</div><div class="k">x</div><div class="k">c</div><div class="k">v</div><div class="k">b</div><div class="k">n</div><div class="k">m</div><div class="k mod">⌫</div></div>
+            <div class="krow" style="margin-bottom:0"><div class="k mod">123</div><div class="k" style="flex:.55">，</div><div class="k">空格</div><div class="k" style="flex:.55">。</div><div class="k blue">解密</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">锁屏密码</div>
+    </div>
+
+    <!-- 4 pattern -->
+    <div class="item">
+      <div class="phone">
+        <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
+        <div class="screen">
+          <div class="nav">‹</div>
+          <div class="unlock-title"><h2>绘制锁屏图案</h2><p>解密后可查看本机文件</p></div>
+          <div class="patternwrap">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          </div>
+          <div class="patbottom">暂不解密</div>
+        </div>
+      </div>
+      <div class="cap">图案</div>
+    </div>
+
+    <!-- 5 home -->
+    <div class="item">
+      <div class="phone home">
+        <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
+        <div class="head"><h2>Skyward</h2></div>
+        <div class="card">
+          <div class="dev">
+            <div class="ic" style="color:#9ca3af;font-size:17px;">▯</div>
+            <div class="txt">Redmi K40 Pro<small>haydn</small></div>
+            <div class="chev">›</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="rowitem"><div class="ic blue">◇</div><div class="label">解密</div><div class="state">已解密</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic blue">▤</div><div class="label">文件管理</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic blue">▣</div><div class="label">模块管理</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic indigo">◆</div><div class="label">应用管理</div><div class="chev">›</div></div>
+        </div>
+        <div class="card">
+          <div class="rowitem"><div class="ic green">↑</div><div class="label">安装刷机</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic blue">＋</div><div class="label">创建备份</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic violet">↺</div><div class="label">恢复备份</div><div class="chev">›</div></div>
+        </div>
+        <div class="card">
+          <div class="rowitem"><div class="ic indigo">▧</div><div class="label">混合镜像管理</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic slate">⋯</div><div class="label">高级工具</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic slate">◎</div><div class="label">选项设置</div><div class="chev">›</div></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="rowitem"><div class="ic orange">⏻</div><div class="label">重启</div><div class="state">系统</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic red">⌫</div><div class="label">清除数据</div><div class="chev">›</div></div>
+        </div>
+      </div>
+      <div class="cap">首页</div>
+    </div>
+  </div>
+</body>
+</html>
