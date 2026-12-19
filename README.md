@@ -42,6 +42,22 @@
 adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=32 count=1 conv=notrunc
 ```
 
+### 该刷 A 槽还是 B 槽？
+
+先看当前活动槽，刷到活动槽即可：
+
+```text
+# 在 fastboot 中
+fastboot getvar current-slot
+# 输出 current-slot: a 就刷 boot_a；current-slot: b 就刷 boot_b
+
+# 在系统或 SK recovery 中
+adb shell getprop ro.boot.slot_suffix
+# 输出 _a 对应 boot_a；_b 对应 boot_b
+```
+
+使用 `python tools/flash_sk.py --flash` 会自动按当前槽位刷入，不需要手动猜。SK 镜像本身不区分槽位，但**不要把 A/B 两个槽都刷掉，也不要随意 `fastboot --set-active` 切槽**：备用槽可能没有完整的系统、`vendor_boot`、`dtbo` 或 `vbmeta`，切过去可能直接卡 fastboot。有人反馈刷 A 槽卡 fastboot、刷 B 槽正常，常见原因就是机器当前活动槽其实是 B（A 是不完整的备用槽），或 A 槽配套分区与镜像不匹配；按 `current-slot` 刷活动槽即可。
+
 ### 系统兼容性说明
 
 - **R14 6.18**：SK 恢复环境本身已验证可用；**6.18 内核目前仅在澎湃 4 上实测刷入成功，其他系统尚未测试**，非澎湃 4 不建议直接当作日常 boot 使用。
