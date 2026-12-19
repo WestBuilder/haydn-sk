@@ -22,6 +22,10 @@
 
 R14 和 OfficialBoot 已重新构建，`sk-prepare.sh` 改用 direct 模式 `skyward --sk-menu-check`，兼容 `misc` 分区残留 `bootonce-bootloader`，避免刷后卡在开机第一屏、SK UI 不启动。R13 原本就使用该入口，无需更新。若使用旧镜像遇到该问题，可先备份 `misc`，再执行 `adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=32 count=1 conv=notrunc`。
 
+## A/B 槽位选择
+
+用 `fastboot getvar current-slot`（fastboot）或 `adb shell getprop ro.boot.slot_suffix`（系统/SK）确认当前活动槽：`a`/`_a` 刷 `boot_a`，`b`/`_b` 刷 `boot_b`。`tools/flash_sk.py --flash` 会自动按当前槽位刷入。SK 镜像本身不区分槽位；不要双槽都刷，也不要随意 `fastboot --set-active` 切到没有完整系统/vendor_boot/dtbo/vbmeta 的备用槽，否则可能卡 fastboot。刷 A 槽卡 fastboot、刷 B 槽正常，通常是当前活动槽其实是 B 或 A 槽配套分区不完整。
+
 ## Root 说明
 
 - **R13、R14 自带 root**，可直接搭配 **ReSukiSU 管理器**（如 `ReSukiSU v4.2.0-rc1 arm64-v8a`）使用，无需再手动修复 root。
