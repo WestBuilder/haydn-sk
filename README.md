@@ -7,7 +7,7 @@
 - 刷完 ROM 后默认自动保留并回刷 SK（`retain_sk`）。
 - 统一刷入镜像：只按机型 `haydn` 判断，不按系统版本、底包或哈希拒绝。
 - 通用 **K40 Pro boot 注入工具**：任意 192 MiB boot v3 可现场合并 SK，不必等待固定适配。
-- 正在接入 momo54181 的 **Linux 6.18 haydn 内核**（R14）。
+- 已接入 momo54181 的 **Linux 6.18 haydn 内核**（R14）。
 
 ## 版本
 
@@ -20,6 +20,12 @@
 当前可刷 R13 镜像位于 `release/R13-stable-5.4.302/SK-haydn.img`（SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`）。
 R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`）。
 官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）。
+
+GitHub Release 直链（192 MiB 镜像 + `.sha256`）：
+
+- R13 稳定版：<https://github.com/WestBuilder/haydn-sk/releases/download/r13-stable-5.4.302/SK-haydn.img>
+- R14 6.18 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/r14-candidate-6.18.65/SK-haydn-R14.img>
+- OfficialBoot 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/officialboot-candidate-5.4.274/SK-haydn-official-5.4.274.img>
 
 ## 通用 boot 注入
 
