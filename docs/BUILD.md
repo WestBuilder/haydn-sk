@@ -16,20 +16,18 @@
 官方 stock ramdisk 缺少 TWRP 的 `qseecomd / keymaster-4.1 / gatekeeper` 服务栈和显示/触摸/电量模块，因此不能只把 SK 文件覆盖进去；构建时保留官方 boot 头与官方 5.4.274 内核，使用 `--ramdisk-donor` 借用 R13 的完整 SK ramdisk，再用 `--module-dir` 换入官方 5.4.274 匹配模块：
 
 ```text
-# 从已启动的同版本系统/恢复环境拉取模块（必需模块 + modules.dep）
-adb pull /vendor/lib/modules/modules.dep official-5.4.274-modules/
-adb pull /vendor/lib/modules/msm_drm.ko official-5.4.274-modules/
-# 其余按 modules.dep 闭包拉取：xiaomi_touch focaltech_touch q6_pdr_dlkm
-# q6_notifier_dlkm snd_event_dlkm apr_dlkm adsp_loader_dlkm exfat
-# qti_battery_charger_main
+# 在已运行同版本系统的设备上（或 R13/R14 SK recovery 中）拉取模块 + modules.dep：
+python tools/pull_modules.py --adb <adb路径> -o official-5.4.274-modules
 
+# 不需要手动传 --ramdisk-donor：工具检测到官方 ramdisk 缺 TWRP/keymaster 栈后
+# 会自动改用 R13 SK 的完整 ramdisk，并保留官方 boot 头/内核。
 python tools/inject_boot.py \
   --stock D:/Download/1/2/3/images/boot.img \
   --module-dir official-5.4.274-modules \
-  --ramdisk-donor release/R13-stable-5.4.302/SK-haydn-R13-SK.img \
-  --sk-image release/R13-stable-5.4.302/SK-haydn-R13-SK.img \
   -o release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img
 ```
+
+工具会核对全部关键模块的 vermagic 与官方内核 `5.4.274-qgki-gcc3ec22f5061` 一致。
 
 当前产物 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `8084ca02d3445a094461364733e494f47af262e797c2ce57236fcc8011ce5c1d`）已实机验证：内核与官方 boot 完全一致，能进入 SK UI，触摸/显示、电量、KeyMint 4.1、FBE 解密均正常。
 

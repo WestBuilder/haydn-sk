@@ -5,15 +5,26 @@
 
 ## 用法
 
+最简流程（推荐，自带 SK 运行环境 + 自动检查）：
+
 ```text
+# 1) 先备份当前槽位的原 boot.img。
+# 2) 准备与目标 boot.img 内核匹配的 recovery 模块目录：
+#    - 手机已运行同版本系统且已 root/在 SK recovery 中：
+python tools/pull_modules.py --adb <adb路径> -o my-modules
+#    - 或使用同底包 vendor_boot.img（其中模块齐全时可直接 --vendor-boot）
+# 3) 注入：原厂 boot ramdisk 缺少 TWRP/keymaster 栈时会自动改用 SK ramdisk。
 python tools/inject_boot.py \
   --stock stock-boot.img \
-  --sk-image release/R13-stable-5.4.302/SK-haydn-R13-SK.img \
-  --vendor-boot vendor_boot.img \
-  -o SK-haydn-injected.img
+  --module-dir my-modules \
+  -o SK-haydn-myboot-SK.img
 ```
 
-也可以替换内核或指定匹配模块目录：
+如果目标 ramdisk 本身已经带完整 TWRP/keymaster 栈（如 R13 风格底包），工具会保留目标 ramdisk；只有检测到缺少 `qseecomd / keymaster@4.1-service-qti / gatekeeper@1.0-service-qti` 时，才会自动以 `--sk-image` 的完整 SK ramdisk 为底，保证 UI、触摸、电量与 FBE 解密链路完整。
+
+`tools/pull_modules.py` 依赖 ADB 能读取 `/vendor/lib/modules`：在 R13/R14 SK recovery（permissive）或已 root 的系统里可直接用；未 root 的正式系统若提示 `Permission denied`，请进入 SK recovery 后再拉，或从对应 ROM 的 `vendor_dlkm`/`vendor` 镜像里提取模块目录。
+
+也可以替换内核或指定模块目录：
 
 ```text
 python tools/inject_boot.py \
@@ -24,23 +35,28 @@ python tools/inject_boot.py \
   -o SK-haydn-R14-SK.img
 ```
 
-官方 stock ramdisk 缺少 TWRP 解密栈时，可以借用完整 SK ramdisk，并指定与目标内核匹配的模块目录：
+也可以显式指定 ramdisk 来源：
 
 ```text
 python tools/inject_boot.py \
   --stock official-boot.img \
   --ramdisk-donor release/R13-stable-5.4.302/SK-haydn-R13-SK.img \
   --module-dir official-5.4.274-modules \
-  --sk-image release/R13-stable-5.4.302/SK-haydn-R13-SK.img \
   -o SK-haydn-official-5.4.274-SK.img
 ```
+
+## 构建前自动校验
+
+- 检查目标内核 release 与所选 `msm_drm / 触摸 / 电量` 等模块的 `vermagic`：不一致会直接报错并停止，避免刷出无显示/无触摸/无电量或不能解密的镜像。只有确认内核打过“忽略 vermagic”补丁时才用 `--allow-vermagic-mismatch`。
+- 检查关键 recovery 模块是否齐全（`msm_drm`、`focaltech_touch/xiaomi_touch`、`qti_battery_charger(_main)`）：缺失会报错并提示从匹配的 `vendor_boot` 或 `/vendor/lib/modules` 补模块；实验性构建才用 `--allow-missing-modules`。
+- 输出会打印 `kernel release`、ramdisk 来源、实际加载模块列表、`module vermagic check: OK`。
 
 ## 工具做了什么
 
 - 校验输入必须是 192 MiB、boot header v3 / 1580 字节的 haydn boot。
 - 从源 SK 镜像提取 `skyward`、`sk-decrypt`、`skyward-haydn.toml`、字体和 recovery 配置。
-- 保留目标 boot 的内核，除非显式传入 `--kernel`；传入 `--ramdisk-donor` 时改用该镜像的完整 ramdisk（保留目标 boot 头和内核）。
-- 默认保留目标 ramdisk 里的原厂 init、recovery 二进制和模块，只合并 SK 文件。
+- 保留目标 boot 的内核，除非显式传入 `--kernel`；默认检测目标 ramdisk 是否具备完整 TWRP/keymaster 栈，缺失时自动改用 `--sk-image` 的完整 SK ramdisk，也可用 `--ramdisk-donor` 显式指定（保留目标 boot 头和内核）。
+- 目标 ramdisk 已带完整 TWRP/keymaster 栈时保留其原厂 init、recovery 二进制和模块，只合并 SK 文件。
 - 删除目标其他 `.rc` 中的 `service recovery` 定义，强制 `.rc` 导入
   `/init.recovery.service.rc`，启动 `/system/bin/skyward --sk-direct`；同时注入 `setenforce 0`，在加载 ADSP 前解除 SELinux 拦截，并把 `/sys/class/power_supply/battery` 等待时间设为 15 秒。
 - 动态生成 `sk-prepare.sh`：按目标 ramdisk 实际存在的模块目录加载

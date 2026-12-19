@@ -196,6 +196,28 @@ def module_entries(entries: list[CpioEntry]) -> dict[str, str]:
     return found
 
 
+def has_recovery_stack(entries: list[CpioEntry]) -> bool:
+    names = {entry.name for entry in entries if stat.S_ISREG(entry.fields[1])}
+    has_qseecom = any(name == "qseecomd" or name.endswith("/qseecomd") for name in names)
+    has_keymaster = any("keymaster@4.1-service-qti" in name for name in names)
+    has_gatekeeper = any("gatekeeper@1.0-service-qti" in name for name in names)
+    return has_qseecom and has_keymaster and has_gatekeeper
+
+
+def kernel_release(kernel: bytes) -> str | None:
+    match = re.search(rb"Linux version ([^\s\x00]+)", kernel)
+    if not match:
+        return None
+    return match.group(1).decode("ascii", "replace")
+
+
+def module_vermagic(data: bytes) -> str | None:
+    match = re.search(rb"vermagic=([^\s\x00]+)", data)
+    if not match:
+        return None
+    return match.group(1).decode("ascii", "replace")
+
+
 def parse_modules_dep(entries: list[CpioEntry]) -> dict[str, list[str]]:
     deps: dict[str, list[str]] = {}
     for entry in entries:
@@ -476,11 +498,21 @@ def build_injected(
     kernel_path: Path | None = None,
     ramdisk_donor_path: Path | None = None,
     module_dir: Path | None = None,
+    allow_missing_modules: bool = False,
+    allow_vermagic_mismatch: bool = False,
 ) -> tuple[bytes, dict]:
     raw, prefix, kernel_size, old_ramdisk_size, offset, entries = read_boot_file(stock_path)
+    ramdisk_source = "stock"
+    auto_ramdisk_donor = False
     if ramdisk_donor_path is not None:
         _, _, _, donor_ramdisk_size, _, entries = read_boot_file(ramdisk_donor_path)
         old_ramdisk_size = donor_ramdisk_size
+        ramdisk_source = str(ramdisk_donor_path)
+    elif not has_recovery_stack(entries):
+        _, _, _, donor_ramdisk_size, _, entries = read_boot_file(donor_path)
+        old_ramdisk_size = donor_ramdisk_size
+        ramdisk_source = f"{donor_path} (auto: stock ramdisk lacks keymaster/TWRP stack)"
+        auto_ramdisk_donor = True
     if kernel_path is not None:
         kernel = kernel_path.read_bytes()
         if len(kernel) < 4096 or kernel[:4] == b"\x1f\x8b\x08\x00":
@@ -493,6 +525,8 @@ def build_injected(
         prefix = new_prefix
         kernel_size = len(kernel)
         offset = len(prefix)
+    kernel_bytes = bytes(prefix[PAGE:PAGE + kernel_size])
+    target_release = kernel_release(kernel_bytes)
     entries = list(entries)
     vendor_modules = merge_vendor_modules(entries, vendor_path, module_dir)
     vendor_map = {name: (data, mode) for name, data, mode in vendor_modules}
@@ -531,6 +565,36 @@ def build_injected(
     # Remove early modules from core group to avoid loading twice.
     core_only = [name for name in core_order if name not in set(early_order)]
     missing = sorted(set(early_missing + core_missing + optional_missing))
+    selected = early_order + core_only + optional_order
+    available_stems = set(available)
+    missing_critical: list[str] = []
+    if "msm_drm" not in available_stems:
+        missing_critical.append("msm_drm")
+    if not ({"focaltech_touch", "xiaomi_touch"} & available_stems):
+        missing_critical.append("focaltech_touch/xiaomi_touch")
+    if not ({"qti_battery_charger", "qti_battery_charger_main"} & available_stems):
+        missing_critical.append("qti_battery_charger(_main)")
+    if missing_critical and not allow_missing_modules:
+        hint = "pass --vendor-boot vendor_boot.img or --module-dir DIR with .ko modules matching the target kernel (for example pulled from /vendor/lib/modules), or use --allow-missing-modules for an experimental image"
+        raise InjectError(f"missing critical recovery modules: {', '.join(missing_critical)}; {hint}")
+
+    by_name = {entry.name: entry for entry in virtual_entries}
+    vermagic_mismatches: list[tuple[str, str, str]] = []
+    if target_release:
+        for name in selected:
+            path = available.get(name)
+            if not path or path not in by_name:
+                continue
+            vermagic = module_vermagic(by_name[path].data)
+            if vermagic and vermagic != target_release:
+                vermagic_mismatches.append((name, vermagic, target_release))
+    if vermagic_mismatches and not allow_vermagic_mismatch:
+        sample = ", ".join(f"{name}={vermagic} (kernel {release})" for name, vermagic, release in vermagic_mismatches[:4])
+        raise InjectError(
+            f"kernel module vermagic mismatch: {sample}; "
+            "use modules from the target boot's matching vendor_boot or /vendor/lib/modules, "
+            "or pass --allow-vermagic-mismatch only for kernels patched to ignore vermagic"
+        )
     prepare = make_prepare_script(available, deps, early_order, core_only, optional_order, missing)
 
     payload = extract_donor_payload(donor_path)
@@ -610,13 +674,19 @@ def build_injected(
         "kernel_size": kernel_size,
         "old_ramdisk_size": old_ramdisk_size,
         "new_ramdisk_size": len(packed),
-        "kernel_sha256": sha256_bytes(bytes(prefix[PAGE:PAGE + kernel_size])),
+        "kernel_sha256": sha256_bytes(kernel_bytes),
+        "kernel_release": target_release,
         "packed_ramdisk_sha256": sha256_bytes(packed),
         "unpacked_ramdisk_sha256": sha256_bytes(bytes(body)),
         "modules_available": sorted(available),
-        "modules_loaded": early_order + core_only + optional_order,
+        "modules_loaded": selected,
         "modules_missing": missing,
+        "missing_critical": missing_critical,
+        "module_vermagic_mismatches": vermagic_mismatches,
         "vendor_modules_copied": len(vendor_modules),
+        "ramdisk_source": ramdisk_source,
+        "auto_ramdisk_donor": auto_ramdisk_donor,
+        "module_source": str(module_dir) if module_dir is not None else (str(vendor_path) if vendor_path is not None else None),
     }
     return bytes(image), report
 
@@ -629,13 +699,24 @@ def main() -> int:
     parser.add_argument("--vendor-boot", type=Path, help="optional vendor_boot.img to borrow matching .ko modules")
     parser.add_argument("--module-dir", type=Path, help="optional directory of matching .ko modules and modules.dep")
     parser.add_argument("--kernel", type=Path, help="optional uncompressed arm64 kernel Image to replace stock kernel")
-    parser.add_argument("--ramdisk-donor", type=Path, help="optional SK boot image whose full ramdisk replaces the stock ramdisk")
+    parser.add_argument("--ramdisk-donor", type=Path, help="optional SK boot image whose full ramdisk replaces the stock ramdisk (auto-used when stock ramdisk lacks TWRP/keymaster)")
     parser.add_argument("--output", "-o", required=True, type=Path, help="output SK boot image")
     parser.add_argument("--force", action="store_true", help="overwrite output if it exists")
+    parser.add_argument("--allow-missing-modules", action="store_true", help="build even if display/touch/battery modules are missing (experimental)")
+    parser.add_argument("--allow-vermagic-mismatch", action="store_true", help="build even if module vermagic differs from the target kernel")
     args = parser.parse_args()
     if args.output.exists() and not args.force:
         parser.error(f"refusing to overwrite existing output: {args.output}")
-    image, report = build_injected(args.stock, args.sk_image, args.vendor_boot, args.kernel, args.ramdisk_donor, args.module_dir)
+    image, report = build_injected(
+        args.stock,
+        args.sk_image,
+        args.vendor_boot,
+        args.kernel,
+        args.ramdisk_donor,
+        args.module_dir,
+        args.allow_missing_modules,
+        args.allow_vermagic_mismatch,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(image)
     digest = sha256_bytes(image)
@@ -643,12 +724,23 @@ def main() -> int:
     print(f"wrote {args.output} ({len(image)} bytes)")
     print(f"sha256 {digest}")
     print(f"kernel {report['kernel_sha256']} ({report['kernel_size']} bytes, preserved)")
-    print(f"ramdisk {report['old_ramdisk_size']} -> {report['new_ramdisk_size']} bytes compressed")
+    if report["kernel_release"]:
+        print(f"kernel release {report['kernel_release']}")
+    print(f"ramdisk {report['old_ramdisk_size']} -> {report['new_ramdisk_size']} bytes compressed (source: {report['ramdisk_source']})")
     print("modules loaded:", " ".join(report["modules_loaded"]) or "(none)")
     if report["modules_missing"]:
-        print("warning: modules missing from target ramdisk:", " ".join(report["modules_missing"]))
-    if report["vendor_modules_copied"]:
-        print(f"copied {report['vendor_modules_copied']} modules from vendor_boot")
+        print("warning: modules missing:", " ".join(report["modules_missing"]))
+    if report["missing_critical"]:
+        print("warning: critical modules missing (allowed by flag):", " ".join(report["missing_critical"]))
+    if report["module_vermagic_mismatches"]:
+        print("warning: module vermagic mismatch (allowed by flag):")
+        for name, vermagic, release in report["module_vermagic_mismatches"]:
+            print(f"  {name}: module {vermagic} vs kernel {release}")
+    if report["module_source"]:
+        label = "module-dir" if not report["module_source"].endswith(".img") else "vendor_boot"
+        print(f"copied {report['vendor_modules_copied']} modules from {label}: {report['module_source']}")
+    if report["module_vermagic_mismatches"] == [] and report["modules_loaded"]:
+        print("module vermagic check: OK")
     return 0
 
 

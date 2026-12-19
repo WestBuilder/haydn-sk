@@ -35,11 +35,12 @@ GitHub Release 直链（192 MiB 镜像 + `.sha256`）：
 ## 通用 boot 注入
 
 ```text
-python tools/inject_boot.py --stock stock-boot.img --sk-image release/R13-stable-5.4.302/SK-haydn-R13-SK.img \
-  --vendor-boot vendor_boot.img -o SK-haydn-injected.img
+python tools/pull_modules.py -o my-modules
+python tools/inject_boot.py --stock stock-boot.img --module-dir my-modules \
+  -o SK-haydn-myboot-SK.img
 ```
 
-详见 `docs/BOOT_INJECT.md`。工具保留目标内核和模块布局，动态生成启动脚本；目标缺少模块时会在输出中列出警告。改内核或换用 SK ramdisk 时可用 `--module-dir` 指定与目标内核 vermagic 匹配的模块目录；官方 stock ramdisk 缺少 TWRP 运行环境时可用 `--ramdisk-donor` 借用完整 SK ramdisk。
+详见 `docs/BOOT_INJECT.md`。工具保留目标内核和 boot 头；原厂 ramdisk 缺少 TWRP/keymaster 栈时会自动换用完整 SK ramdisk；改内核或换用 SK ramdisk 时可用 `--module-dir` 指定与目标内核 vermagic 匹配的模块目录。构建前会校验关键模块是否齐全以及模块 vermagic 是否匹配目标内核，不匹配直接拦截。
 
 ## 刷入
 
@@ -73,7 +74,8 @@ python tools/flash_sk.py --flash --both-slots
 - `release/R13-stable-5.4.302/`：稳定版（5.4.302，已实机验证）
 - `release/R14-candidate-6.18.65/`：6.18 内核版（已实机验证）
 - `release/OfficialBoot-candidate-5.4.274/`：官方 OS1.0.15 boot 注入版（已实机验证）
-- `tools/inject_boot.py`：通用 K40 Pro boot 注入工具
+- `tools/inject_boot.py`：通用 K40 Pro boot 注入工具（自动补全 SK/TWRP 环境、模块与 vermagic 校验）
+- `tools/pull_modules.py`：从 ADB 设备拉取与当前系统内核匹配的 recovery 模块目录
 - `tools/flash_sk.py`：刷入脚本
 - `reference/skyward-r13/`：R13 Rust 源码参考快照
 - `docs/`：上游贡献方案、6.18 内核说明、boot 注入和构建文档
