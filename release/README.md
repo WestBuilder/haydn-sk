@@ -8,6 +8,16 @@
 | `R14-candidate-6.18.65` | 6.18 内核接入候选版 | 6.18.65 (momo54181) | 已生成离线镜像，未实机验证 |
 | `OfficialBoot-candidate-5.4.274` | 官方 OS1.0.15 `boot.img` 注入 SK 的候选版 | 5.4.274-qgki（官方原版） | 已生成离线镜像，未实机验证；缺触摸/电量模块与 keymaster 栈 |
 
+## GitHub Release 下载
+
+| 文件夹 | Release 页面 | 镜像直链 |
+|---|---|---|
+| `R13-stable-5.4.302` | <https://github.com/WestBuilder/haydn-sk/releases/tag/r13-stable-5.4.302> | <https://github.com/WestBuilder/haydn-sk/releases/download/r13-stable-5.4.302/SK-haydn.img> |
+| `R14-candidate-6.18.65` | <https://github.com/WestBuilder/haydn-sk/releases/tag/r14-candidate-6.18.65> | <https://github.com/WestBuilder/haydn-sk/releases/download/r14-candidate-6.18.65/SK-haydn-R14.img> |
+| `OfficialBoot-candidate-5.4.274` | <https://github.com/WestBuilder/haydn-sk/releases/tag/officialboot-candidate-5.4.274> | <https://github.com/WestBuilder/haydn-sk/releases/download/officialboot-candidate-5.4.274/SK-haydn-official-5.4.274.img> |
+
+每个 Release 同时附带同名 `.sha256` 校验文件。
+
 ## 注意
 
 **刷入前请先备份当前槽位的原 `boot.img`。若刷后不开机，请刷回原 `boot`。**
