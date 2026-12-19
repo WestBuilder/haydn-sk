@@ -26,6 +26,10 @@
 - **R13、R14 自带 root**，可直接搭配 **ReSukiSU 管理器**（如 `ReSukiSU v4.2.0-rc1 arm64-v8a`）使用。
 - **OfficialBoot 不预置可用 root**；如果你想自己修复/集成 root，请使用 Official 这个版本。
 
+### 首次刷入后无法解密的说明
+
+如果刷入后手机系统开机引导还没走完就直接进入 SK，可能会出现“能进 SK 但不能解密”的情况，**这不是镜像不适配**。先让手机正常完成一次开机引导（进到系统桌面），之后再重启进入 SK，即可正常解密。
+
 当前可刷 R13 镜像位于 `release/R13-stable-5.4.302/SK-haydn-R13-SK.img`（SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`）。
 R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `ca54c084e75e96ecd89267ac4bbab0f30d2f0f6ac334bd7807da7cfc24f0626c`）。
 官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `8084ca02d3445a094461364733e494f47af262e797c2ce57236fcc8011ce5c1d`）。
