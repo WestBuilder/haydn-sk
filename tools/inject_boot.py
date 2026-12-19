@@ -427,7 +427,7 @@ menu_only() {{
     for job in /tmp/openrecoveryscript /cache/recovery/openrecoveryscript /cache/recovery/command; do
         [ ! -L "$job" ] && [ ! -s "$job" ] || return 1
     done
-    timeout -s KILL 2 /system/bin/skyward handoff --check >/dev/null 2>&1
+    timeout -s KILL 2 /system/bin/skyward --sk-menu-check >/dev/null 2>&1
 }}
 
 load_one() {{

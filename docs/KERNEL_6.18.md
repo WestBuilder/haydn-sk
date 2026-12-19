@@ -22,7 +22,7 @@
 1. 内核镜像取自发布包 `Haydn-6.18.65-82mod-AnyKernel3.zip` 内的 `Image`，SHA-256 `6c49e252fb2651723765065cb8688f798641017c5e7041e678fd3a95cacdf92b`，UTS 版本 `6.18.65-android17-5-g18a4cdc8899c`。
 2. 模块取自同 release 的 `vendor_boot.img`，筛选 recovery 所需的 6.18 模块，按目标 ramdisk 现有目录 `vendor/lib/modules/1.1/` 原地替换同名 5.4 旧模块，避免 vermagic 不匹配。
 3. 通过 `tools/inject_boot.py --kernel Image --vendor-boot vendor_boot.raw.img` 把 6.18 内核和模块打包进 192 MiB boot v3 镜像，保留 R13 的 SK 运行环境与解密 helper。
-4. 已核对：内核与模块 vermagic 均为 `6.18.65-android17-5-g18a4cdc8899c`；镜像 SHA-256 `ca54c084e75e96ecd89267ac4bbab0f30d2f0f6ac334bd7807da7cfc24f0626c`。
+4. 已核对：内核与模块 vermagic 均为 `6.18.65-android17-5-g18a4cdc8899c`；镜像 SHA-256 `f83bb61ae677e8a3893a6a9d44b839fb892e0983a5cac81d0cee1c8d82e3473a`；`sk-prepare.sh` 使用 `skyward --sk-menu-check`（兼容 `misc` 残留 `bootonce-bootloader`）。
 5. 已实机验证：进入 SK UI，触摸/显示正常（`msm_drm` 按 `/proc/cmdline` 中 `msm_drm.*` 参数加载并绑定真实面板 `k11_38_08_0a_dsc_cmd`）；ADSP 上线、`qti_battery_charger` 绑定、`/sys/class/power_supply/{battery,usb,wireless}` 正常；KeyMint 4.1 可用；FBE 解密通过，`/data` 可读、`0 users still closed`。
 6. 关键修复：`sk-prepare.sh` 开头 `setenforce 0`（原 Enforcing 下内核固件加载 `-13`，ADSP 无法启动）；`init.recovery.qcom.rc` 在写 `/sys/kernel/boot_adsp/boot` 前 `setenforce 0`，并把电量节点等待从默认 5 秒延长到 15 秒，避免提前卸载 `/firmware`。此前模块写到不存在的 `vendor/lib/modules/vendor/` 的 bug 也已修复。
 

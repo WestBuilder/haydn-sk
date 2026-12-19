@@ -32,6 +32,16 @@ A Skyward SK recovery project for **haydn (Redmi K40 Pro / Mi 11i, M2012K11C)**,
 
 If the phone enters SK directly before completing the system boot wizard, you may be able to enter SK but unable to decrypt. **This does not mean the image is incompatible.** Let the phone complete one normal boot into the system home screen first, then reboot into SK and decryption should work normally.
 
+### Stuck on the first boot screen / SK UI does not start
+
+If R14 or OfficialBoot gets stuck on the first boot screen while ADB still reports `recovery` but the SK UI never starts, the `misc` partition usually still contains a stale `bootonce-bootloader` request left by `adb reboot bootloader` or a fastboot reboot. Older `sk-prepare.sh` used `skyward handoff --check`, which leaves that request to TWRP and prevents SK from starting. The script now uses the direct-mode `skyward --sk-menu-check`, which accepts and takes over that state normally. R13 already used this check and needed no change; R14 and OfficialBoot have been rebuilt.
+
+For an older image, back up `misc` and run this from recovery ADB:
+
+```text
+adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=32 count=1 conv=notrunc
+```
+
 ### System compatibility notes
 
 - **R14 6.18**: the SK recovery environment itself is verified; **the 6.18 kernel has only been verified flashing successfully on HyperOS 4 so far, and other systems remain untested**. On non-HyperOS 4 systems, it is not recommended as a daily boot image.
@@ -41,8 +51,8 @@ If the phone enters SK directly before completing the system boot wizard, you ma
 Current flashable images:
 
 - R13: `release/R13-stable-5.4.302/SK-haydn-R13-SK.img` (SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`)
-- R14: `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img` (SHA-256 `ca54c084e75e96ecd89267ac4bbab0f30d2f0f6ac334bd7807da7cfc24f0626c`)
-- OfficialBoot: `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img` (SHA-256 `8084ca02d3445a094461364733e494f47af262e797c2ce57236fcc8011ce5c1d`)
+- R14: `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img` (SHA-256 `f83bb61ae677e8a3893a6a9d44b839fb892e0983a5cac81d0cee1c8d82e3473a`)
+- OfficialBoot: `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img` (SHA-256 `1c2ad52c8173ad738a08f5d149d8b72f06df24fe6ab9c9c3a7557814aedf5944`)
 
 GitHub Release direct links (192 MiB image + `.sha256`):
 

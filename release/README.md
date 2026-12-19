@@ -18,6 +18,10 @@
 - **R13 5.4.302 和 OfficialBoot 5.4.274**：均为 5.4 系，基本适配常见系统，**澎湃 4 也能用**；官方澎湃 1（OS1.0.15）优先使用 OfficialBoot。
 - 刷入前先备份原 boot；若刷后无法开机，刷回原 boot 即可。
 
+## 卡在第一屏说明
+
+R14 和 OfficialBoot 已重新构建，`sk-prepare.sh` 改用 direct 模式 `skyward --sk-menu-check`，兼容 `misc` 分区残留 `bootonce-bootloader`，避免刷后卡在开机第一屏、SK UI 不启动。R13 原本就使用该入口，无需更新。若使用旧镜像遇到该问题，可先备份 `misc`，再执行 `adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=32 count=1 conv=notrunc`。
+
 ## Root 说明
 
 - **R13、R14 自带 root**，可直接搭配 **ReSukiSU 管理器**（如 `ReSukiSU v4.2.0-rc1 arm64-v8a`）使用，无需再手动修复 root。

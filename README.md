@@ -32,6 +32,16 @@
 
 如果刷入后手机系统开机引导还没走完就直接进入 SK，可能会出现“能进 SK 但不能解密”的情况，**这不是镜像不适配**。先让手机正常完成一次开机引导（进到系统桌面），之后再重启进入 SK，即可正常解密。
 
+### 卡在开机第一屏 / 不进 SK 的说明
+
+如果刷入 R14 或 OfficialBoot 后卡在第一屏、ADB 仍能看到 `recovery` 但 SK 界面没有启动，通常是 `misc` 分区里残留了 `bootonce-bootloader` 请求（之前执行过 `adb reboot bootloader` 或 fastboot 重启命令后会留下）。旧版 `sk-prepare.sh` 使用 `skyward handoff --check` 时会把这类请求留给 TWRP，导致 SK 不启动；现已改用 direct 模式的 `skyward --sk-menu-check`，可正常接管并进入 SK。R13 原本就使用该入口，无需修改；R14 与 OfficialBoot 已重新生成。
+
+旧镜像如果遇到此问题，可先备份 `misc`，再在 recovery 里执行：
+
+```text
+adb shell dd if=/dev/zero of=/dev/block/by-name/misc bs=32 count=1 conv=notrunc
+```
+
 ### 系统兼容性说明
 
 - **R14 6.18**：SK 恢复环境本身已验证可用；**6.18 内核目前仅在澎湃 4 上实测刷入成功，其他系统尚未测试**，非澎湃 4 不建议直接当作日常 boot 使用。
@@ -39,8 +49,8 @@
 - 刷入非对应系统前请先备份原 boot；**若刷后无法开机，刷回原 boot 即可**。
 
 当前可刷 R13 镜像位于 `release/R13-stable-5.4.302/SK-haydn-R13-SK.img`（SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`）。
-R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `ca54c084e75e96ecd89267ac4bbab0f30d2f0f6ac334bd7807da7cfc24f0626c`）。
-官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `8084ca02d3445a094461364733e494f47af262e797c2ce57236fcc8011ce5c1d`）。
+R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `f83bb61ae677e8a3893a6a9d44b839fb892e0983a5cac81d0cee1c8d82e3473a`）。
+官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `1c2ad52c8173ad738a08f5d149d8b72f06df24fe6ab9c9c3a7557814aedf5944`）。
 
 GitHub Release 直链（192 MiB 镜像 + `.sha256`）：
 

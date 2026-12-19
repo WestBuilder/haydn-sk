@@ -27,9 +27,11 @@ python tools/inject_boot.py \
   -o release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img
 ```
 
+注意：`make_prepare_script()` 使用 direct 模式 `skyward --sk-menu-check` 检查菜单状态，避免 `misc` 残留 `bootonce-bootloader` 时被 `handoff --check` 拒绝而卡第一屏；重新运行注入器即可修复旧构建。
+
 工具会核对全部关键模块的 vermagic 与官方内核 `5.4.274-qgki-gcc3ec22f5061` 一致。
 
-当前产物 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `8084ca02d3445a094461364733e494f47af262e797c2ce57236fcc8011ce5c1d`）已实机验证：内核与官方 boot 完全一致，能进入 SK UI，触摸/显示、电量、KeyMint 4.1、FBE 解密均正常。
+当前产物 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `1c2ad52c8173ad738a08f5d149d8b72f06df24fe6ab9c9c3a7557814aedf5944`）已实机验证：内核与官方 boot 完全一致，能进入 SK UI，触摸/显示、电量、KeyMint 4.1、FBE 解密均正常。
 
 ## R14（6.18 内核）
 
@@ -50,7 +52,7 @@ python tools/inject_boot.py \
   -o release/R14-candidate-6.18.65/SK-haydn-R14-SK.img
 ```
 
-当前已验证镜像 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `ca54c084e75e96ecd89267ac4bbab0f30d2f0f6ac334bd7807da7cfc24f0626c`）：内核与模块 vermagic 均为 `6.18.65-android17-5-g18a4cdc8899c`；已实机验证 SK UI、触摸/显示、模块加载、ADSP/电量节点、KeyMint 与 FBE 解密。
+当前已验证镜像 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `f83bb61ae677e8a3893a6a9d44b839fb892e0983a5cac81d0cee1c8d82e3473a`）：内核与模块 vermagic 均为 `6.18.65-android17-5-g18a4cdc8899c`；已实机验证 SK UI、触摸/显示、模块加载、ADSP/电量节点、KeyMint 与 FBE 解密。
 
 注意：模块按目标 ramdisk 现有目录 `vendor/lib/modules/1.1` 原地替换；`msm_drm` 会从 `/proc/cmdline` 提取 `msm_drm.*` 参数后 `insmod`；启动脚本会在加载 ADSP 前 `setenforce 0`，并把电量节点等待时间延长到 15 秒，避免 6.18 下 SELinux 拦截固件加载及过早卸载 `/firmware`。
 
