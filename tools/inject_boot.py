@@ -245,12 +245,34 @@ def topo_order(targets: list[str], available: dict[str, str], deps: dict[str, li
     return ordered, missing
 
 
-def merge_vendor_modules(entries: list[CpioEntry], vendor_path: Path | None) -> list[tuple[str, bytes, int]]:
-    added: list[tuple[str, bytes, int]] = []
-    if vendor_path is None:
-        return added
-    vendor_entries, _ = read_vendor_boot(vendor_path)
-    existing = {entry.name for entry in entries}
+def vendor_module_dir(entries: list[CpioEntry]) -> str:
+    dirs: dict[str, int] = {}
+    for entry in entries:
+        if entry.name.endswith(".ko") and stat.S_ISREG(entry.fields[1]) and entry.name.startswith("vendor/lib/modules/"):
+            parent = str(Path(entry.name).parent).replace("\\", "/")
+            dirs[parent] = dirs.get(parent, 0) + 1
+    if dirs:
+        return max(dirs, key=dirs.get)
+    return "vendor/lib/modules/vendor"
+
+
+def read_module_dir(path: Path) -> list[CpioEntry]:
+    entries: list[CpioEntry] = []
+    for file in sorted(path.iterdir()):
+        if file.is_file() and (file.name.endswith(".ko") or file.name == "modules.dep"):
+            data = file.read_bytes()
+            entries.append(CpioEntry(f"lib/modules/{file.name}", [0, 0o100644, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], data, b""))
+    return entries
+
+
+def merge_vendor_modules(entries: list[CpioEntry], vendor_path: Path | None, module_dir: Path | None = None) -> list[tuple[str, bytes, int]]:
+    result: list[tuple[str, bytes, int]] = []
+    if module_dir is not None:
+        vendor_entries = read_module_dir(module_dir)
+    elif vendor_path is not None:
+        vendor_entries, _ = read_vendor_boot(vendor_path)
+    else:
+        return result
     vendor_available: dict[str, CpioEntry] = {}
     for entry in vendor_entries:
         if entry.name.endswith(".ko") and stat.S_ISREG(entry.fields[1]):
@@ -260,24 +282,23 @@ def merge_vendor_modules(entries: list[CpioEntry], vendor_path: Path | None) -> 
     vendor_deps = parse_modules_dep(vendor_entries)
     targets = list(CORE_MODULES) + ["mmhardware_dlkm", "mmhardware_sysfs_dlkm"] + list(OPTIONAL_MODULES)
     closure, _ = topo_order(targets, {k: v.name for k, v in vendor_available.items()}, vendor_deps)
+    module_dir = vendor_module_dir(entries)
     for name in closure:
         entry = vendor_available[name]
-        dest = "vendor/lib/modules/vendor/" + Path(entry.name).name
-        if dest in existing:
-            continue
-        existing.add(dest)
-        added.append((dest, entry.data, 0o100644))
+        result.append((f"{module_dir}/{Path(entry.name).name}", entry.data, 0o100644))
+    # init.recovery.qcom.rc asks init to load /lib/modules/msm_drm.ko with the
+    # panel module parameters taken from the kernel command line. Replace that
+    # stock module too when a new kernel is supplied.
+    if "msm_drm" in closure and any(entry.name == "lib/modules/msm_drm.ko" for entry in entries):
+        result.append(("lib/modules/msm_drm.ko", vendor_available["msm_drm"].data, 0o100644))
     dep_entry = None
     for entry in vendor_entries:
         if Path(entry.name).name == "modules.dep" and stat.S_ISREG(entry.fields[1]):
             if dep_entry is None or entry.name.count("/") > dep_entry.name.count("/"):
                 dep_entry = entry
     if dep_entry is not None:
-        dest = "vendor/lib/modules/vendor/modules.dep"
-        if dest not in existing:
-            existing.add(dest)
-            added.append((dest, dep_entry.data, 0o100644))
-    return added
+        result.append((f"{module_dir}/modules.dep", dep_entry.data, 0o100644))
+    return result
 
 
 def normalize_rc_text(data: bytes) -> bytes:
@@ -294,6 +315,15 @@ def normalize_rc_text(data: bytes) -> bytes:
                 skipping = False
                 if line.strip() != "":
                     out.append(line)
+            continue
+        if re.match(r"^\s*write\s+/sys/kernel/boot_adsp/boot\s+1\s*$", line):
+            indent = line[:len(line) - len(line.lstrip())]
+            out.append(f"{indent}setenforce 0\n")
+            out.append(line)
+            continue
+        if re.match(r"^\s*wait\s+/sys/class/power_supply/battery\s*$", line):
+            indent = line[:len(line) - len(line.lstrip())]
+            out.append(f"{indent}wait /sys/class/power_supply/battery 15\n")
             continue
         out.append(line)
     result = "".join(out)
@@ -344,6 +374,7 @@ def make_prepare_script(
 umask 077
 PATH=/system/bin
 export PATH
+setenforce 0 >/dev/null 2>&1 || :
 fail() {{ echo "SK prepare failed ($1)" >&2; exit 1; }}
 
 recovery_environment() {{
@@ -382,7 +413,17 @@ load_one() {{
     [ -f "$file" ] && [ ! -L "$file" ] || return 0
     name=$(basename "$file" .ko | tr '-' '_')
     [ -d "/sys/module/$name" ] && return 0
-    insmod "$file" || [ -d "/sys/module/$name" ] || return 1
+    args=
+    if [ "$name" = msm_drm ]; then
+        for kv in $(tr ' ' '\\n' < /proc/cmdline 2>/dev/null | grep '^msm_drm\\.' 2>/dev/null); do
+            args="$args ${{kv#msm_drm.}}"
+        done
+    fi
+    if [ -n "$args" ]; then
+        insmod "$file" $args || [ -d "/sys/module/$name" ] || return 1
+    else
+        insmod "$file" || [ -d "/sys/module/$name" ] || return 1
+    fi
     [ -d "/sys/module/$name" ] || return 1
 }}
 
@@ -433,8 +474,13 @@ def build_injected(
     donor_path: Path,
     vendor_path: Path | None,
     kernel_path: Path | None = None,
+    ramdisk_donor_path: Path | None = None,
+    module_dir: Path | None = None,
 ) -> tuple[bytes, dict]:
     raw, prefix, kernel_size, old_ramdisk_size, offset, entries = read_boot_file(stock_path)
+    if ramdisk_donor_path is not None:
+        _, _, _, donor_ramdisk_size, _, entries = read_boot_file(ramdisk_donor_path)
+        old_ramdisk_size = donor_ramdisk_size
     if kernel_path is not None:
         kernel = kernel_path.read_bytes()
         if len(kernel) < 4096 or kernel[:4] == b"\x1f\x8b\x08\x00":
@@ -448,30 +494,36 @@ def build_injected(
         kernel_size = len(kernel)
         offset = len(prefix)
     entries = list(entries)
-    by_name = {entry.name: entry for entry in entries}
-    vendor_entries = read_vendor_boot(vendor_path)[0] if vendor_path else []
-    vendor_modules = merge_vendor_modules(entries, vendor_path)
+    vendor_modules = merge_vendor_modules(entries, vendor_path, module_dir)
+    vendor_map = {name: (data, mode) for name, data, mode in vendor_modules}
+    vendor_stems = {Path(name).stem for name in vendor_map if name.endswith(".ko")}
 
-    # Build the combined entry list for module discovery.
-    virtual_entries = entries + [
-        CpioEntry(name, [0, 0o100644, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], data, b"")
-        for name, data, mode in vendor_modules
-    ]
-    available = module_entries(virtual_entries)
-    if kernel_path is not None and vendor_path is not None:
-        # A new kernel cannot load modules built for the stock 5.4 kernel.
-        # Use only the modules copied from the matching vendor_boot.
-        available = {k: v for k, v in available.items() if v.startswith("vendor/lib/modules/vendor/")}
+    # Build the combined entry list with matched vendor modules replacing the
+    # target ramdisk's stale modules in place (same path, new contents).
+    virtual_entries: list[CpioEntry] = []
+    virtual_seen: set[str] = set()
+    for entry in entries:
+        if entry.name in vendor_map:
+            data, mode = vendor_map[entry.name]
+            fields = list(entry.fields)
+            fields[1] = mode
+            virtual_entries.append(CpioEntry(entry.name, fields, data, b""))
+            virtual_seen.add(entry.name)
+        else:
+            virtual_entries.append(entry)
+    for name, data, mode in vendor_modules:
+        if name not in virtual_seen:
+            virtual_entries.append(CpioEntry(name, [0, mode, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], data, b""))
+            virtual_seen.add(name)
+    available = {
+        k: v for k, v in module_entries(virtual_entries).items()
+        if v.startswith("vendor/lib/modules/")
+    }
+    if (kernel_path is not None or ramdisk_donor_path is not None) and (vendor_path is not None or module_dir is not None):
+        # A new kernel or donor ramdisk cannot load modules built for the old kernel.
+        # Use only the modules copied from the matching vendor_boot or module directory.
+        available = {k: v for k, v in available.items() if k in vendor_stems}
     deps = parse_modules_dep(virtual_entries)
-    # Vendor ramdisks put modules under lib/modules/<kernel>. The path in
-    # module_map must point into the boot ramdisk after we copy them.
-    for name, path in list(available.items()):
-        if path.startswith("lib/modules/") and name not in by_name:
-            # Map copied vendor module path.
-            for dest, _, _ in vendor_modules:
-                if Path(dest).stem == name:
-                    available[name] = dest
-                    break
 
     early_order, early_missing = topo_order(list(EARLY_MODULES), available, deps)
     core_order, core_missing = topo_order(list(CORE_MODULES), available, deps)
@@ -495,6 +547,12 @@ def build_injected(
         name = entry.name
         if name in payload:
             data, mode = payload[name]
+            fields = list(entry.fields)
+            fields[1] = mode
+            new_entries.append(CpioEntry(name, fields, data, cpio_record(name, data, fields, mode)))
+            seen.add(name)
+        elif name in vendor_map:
+            data, mode = vendor_map[name]
             fields = list(entry.fields)
             fields[1] = mode
             new_entries.append(CpioEntry(name, fields, data, cpio_record(name, data, fields, mode)))
@@ -569,13 +627,15 @@ def main() -> int:
     parser.add_argument("--sk-image", type=Path, default=Path(__file__).resolve().parent.parent / "release/R13-stable-5.4.302/SK-haydn-R13-SK.img",
                         help="donor SK image to extract runtime payload from")
     parser.add_argument("--vendor-boot", type=Path, help="optional vendor_boot.img to borrow matching .ko modules")
+    parser.add_argument("--module-dir", type=Path, help="optional directory of matching .ko modules and modules.dep")
     parser.add_argument("--kernel", type=Path, help="optional uncompressed arm64 kernel Image to replace stock kernel")
+    parser.add_argument("--ramdisk-donor", type=Path, help="optional SK boot image whose full ramdisk replaces the stock ramdisk")
     parser.add_argument("--output", "-o", required=True, type=Path, help="output SK boot image")
     parser.add_argument("--force", action="store_true", help="overwrite output if it exists")
     args = parser.parse_args()
     if args.output.exists() and not args.force:
         parser.error(f"refusing to overwrite existing output: {args.output}")
-    image, report = build_injected(args.stock, args.sk_image, args.vendor_boot, args.kernel)
+    image, report = build_injected(args.stock, args.sk_image, args.vendor_boot, args.kernel, args.ramdisk_donor, args.module_dir)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(image)
     digest = sha256_bytes(image)

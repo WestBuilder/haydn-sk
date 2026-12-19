@@ -14,8 +14,8 @@
 | 版本 | 内核 | 状态 | 说明 |
 |---|---|---|---|
 | R13 | 5.4.302 (HoshinoNeko) | 已实机验证 | OS1.0.15 FBE 无密码自动解密已通过；保留/回刷 SK 保留；带 Rust SKD5 helper 和明文 `/data` 兜底 |
-| R14 | 6.18.65-android17 (momo54181) | 已生成镜像，待实机 | 使用 `momo54181` 6.18.65 内核 + 10 个匹配模块，嵌入 R13 SK ramdisk；镜像 SHA-256 `09d801a9…` |
-| Official-Boot | 官方 `OS1.0.15.0.UKKCNXM` boot (5.4.274) | 已生成镜像，待实机 | 保留官方内核/头；通过 `inject_boot.py` 注入 SK，缺少触摸/电量模块与 TWRP keymaster 栈，SHA-256 `3d46f901…` |
+| R14 | 6.18.65-android17 (momo54181) | 已实机验证 | 6.18.65 内核 + 匹配 6.18 模块；SK UI、触摸、显示、ADSP/电量、KeyMint、FBE 解密均已通过（无密码自动解密 0 users closed） |
+| Official-Boot | 官方 `OS1.0.15.0.UKKCNXM` boot (5.4.274) | 已实机验证 | 保留官方 5.4.274 内核与 boot 头；以完整 SK ramdisk + 官方 5.4.274 匹配模块构建，触摸、显示、电量、KeyMint、FBE 解密均已通过 |
 
 ### Root 说明
 
@@ -23,8 +23,8 @@
 - **OfficialBoot 不预置可用 root**；如果你想自己修复/集成 root，请使用 Official 这个版本。
 
 当前可刷 R13 镜像位于 `release/R13-stable-5.4.302/SK-haydn-R13-SK.img`（SHA-256 `269492f0a448cc23a3e1124e6e2bf55a0cd7de2943eb79b450a661cc94de0d80`）。
-R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`）。
-官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）。
+R14 镜像位于 `release/R14-candidate-6.18.65/SK-haydn-R14-SK.img`（SHA-256 `ca54c084e75e96ecd89267ac4bbab0f30d2f0f6ac334bd7807da7cfc24f0626c`）。
+官方 boot 注入镜像位于 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img`（SHA-256 `8084ca02d3445a094461364733e494f47af262e797c2ce57236fcc8011ce5c1d`）。
 
 GitHub Release 直链（192 MiB 镜像 + `.sha256`）：
 
@@ -39,7 +39,7 @@ python tools/inject_boot.py --stock stock-boot.img --sk-image release/R13-stable
   --vendor-boot vendor_boot.img -o SK-haydn-injected.img
 ```
 
-详见 `docs/BOOT_INJECT.md`。工具保留目标内核和模块布局，动态生成启动脚本；目标缺少模块时会在输出中列出警告。
+详见 `docs/BOOT_INJECT.md`。工具保留目标内核和模块布局，动态生成启动脚本；目标缺少模块时会在输出中列出警告。改内核或换用 SK ramdisk 时可用 `--module-dir` 指定与目标内核 vermagic 匹配的模块目录；官方 stock ramdisk 缺少 TWRP 运行环境时可用 `--ramdisk-donor` 借用完整 SK ramdisk。
 
 ## 刷入
 
@@ -71,8 +71,8 @@ python tools/flash_sk.py --flash --both-slots
 
 - `release/README.md`：三个发布文件夹的说明和刷回原 boot 提示
 - `release/R13-stable-5.4.302/`：稳定版（5.4.302，已实机验证）
-- `release/R14-candidate-6.18.65/`：6.18 内核候选版（未实机验证）
-- `release/OfficialBoot-candidate-5.4.274/`：官方 OS1.0.15 boot 注入候选版（未实机验证）
+- `release/R14-candidate-6.18.65/`：6.18 内核版（已实机验证）
+- `release/OfficialBoot-candidate-5.4.274/`：官方 OS1.0.15 boot 注入版（已实机验证）
 - `tools/inject_boot.py`：通用 K40 Pro boot 注入工具
 - `tools/flash_sk.py`：刷入脚本
 - `reference/skyward-r13/`：R13 Rust 源码参考快照
