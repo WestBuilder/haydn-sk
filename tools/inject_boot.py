@@ -553,7 +553,7 @@ def build_injected(
         k: v for k, v in module_entries(virtual_entries).items()
         if v.startswith("vendor/lib/modules/")
     }
-    if (kernel_path is not None or ramdisk_donor_path is not None) and (vendor_path is not None or module_dir is not None):
+    if (kernel_path is not None or ramdisk_donor_path is not None or auto_ramdisk_donor) and (vendor_path is not None or module_dir is not None):
         # A new kernel or donor ramdisk cannot load modules built for the old kernel.
         # Use only the modules copied from the matching vendor_boot or module directory.
         available = {k: v for k, v in available.items() if k in vendor_stems}

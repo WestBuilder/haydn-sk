@@ -5,7 +5,15 @@
 
 ## 用法
 
-最简流程（推荐，自带 SK 运行环境 + 自动检查）：
+一键脚本（推荐，会自动搜索模块/回退、校验并生成 `.sha256`）：
+
+```text
+python tools/make_sk.py --boot stock-boot.img --rom-dir <ROM解包目录> -o SK-haydn-myboot-SK.img
+# 或已有匹配模块目录：
+python tools/make_sk.py --boot stock-boot.img --module-dir my-modules -o SK-haydn-myboot-SK.img
+```
+
+底层手动流程（便于定制）：
 
 ```text
 # 1) 先备份当前槽位的原 boot.img。

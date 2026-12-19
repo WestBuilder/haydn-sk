@@ -32,15 +32,20 @@ GitHub Release 直链（192 MiB 镜像 + `.sha256`）：
 - R14 6.18 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/r14-candidate-6.18.65/SK-haydn-R14-SK.img>
 - OfficialBoot 候选版：<https://github.com/WestBuilder/haydn-sk/releases/download/officialboot-candidate-5.4.274/SK-haydn-official-5.4.274-SK.img>
 
-## 通用 boot 注入
+## 通用 boot 注入（一键脚本）
 
 ```text
-python tools/pull_modules.py -o my-modules
-python tools/inject_boot.py --stock stock-boot.img --module-dir my-modules \
-  -o SK-haydn-myboot-SK.img
+# 最简：自动搜索 ROM 目录/同目录 vendor_boot/已连接同内核设备
+python tools/make_sk.py --boot stock-boot.img --rom-dir <ROM解包目录> -o SK-haydn-myboot-SK.img
+# 已有匹配模块目录：
+python tools/make_sk.py --boot stock-boot.img --module-dir my-modules -o SK-haydn-myboot-SK.img
 ```
 
-详见 `docs/BOOT_INJECT.md`。工具保留目标内核和 boot 头；原厂 ramdisk 缺少 TWRP/keymaster 栈时会自动换用完整 SK ramdisk；改内核或换用 SK ramdisk 时可用 `--module-dir` 指定与目标内核 vermagic 匹配的模块目录。构建前会校验关键模块是否齐全以及模块 vermagic 是否匹配目标内核，不匹配直接拦截。
+`make_sk.py` 会自动补全 SK/TWRP 运行环境、寻找匹配模块、校验关键模块与 `vermagic`、生成 `.sha256`，失败会直接停止并说明缺少什么；可选 `--flash` 在制作成功后调用 `flash_sk.py` 刷入。底层仍可使用 `tools/inject_boot.py` 和 `tools/pull_modules.py`，详见 `docs/BOOT_INJECT.md`。
+
+### 给 AI 模型适配
+
+直接把根目录的 `AI_WORKFLOW.md` 发给支持执行命令的 AI，或复制其中“直接复制给 AI 的提示词”，AI 会按固定工作流调用 `make_sk.py` 生成并校验镜像。
 
 ## 刷入
 
@@ -74,9 +79,11 @@ python tools/flash_sk.py --flash --both-slots
 - `release/R13-stable-5.4.302/`：稳定版（5.4.302，已实机验证）
 - `release/R14-candidate-6.18.65/`：6.18 内核版（已实机验证）
 - `release/OfficialBoot-candidate-5.4.274/`：官方 OS1.0.15 boot 注入版（已实机验证）
+- `tools/make_sk.py`：一键制作 + 自动找模块 + 校验 + 可选刷入
 - `tools/inject_boot.py`：通用 K40 Pro boot 注入工具（自动补全 SK/TWRP 环境、模块与 vermagic 校验）
 - `tools/pull_modules.py`：从 ADB 设备拉取与当前系统内核匹配的 recovery 模块目录
 - `tools/flash_sk.py`：刷入脚本
+- `AI_WORKFLOW.md`：可直接发给 AI 模型的适配工作流与提示词
 - `reference/skyward-r13/`：R13 Rust 源码参考快照
 - `docs/`：上游贡献方案、6.18 内核说明、boot 注入和构建文档
 
