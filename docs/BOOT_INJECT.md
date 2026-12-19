@@ -8,7 +8,7 @@
 ```text
 python tools/inject_boot.py \
   --stock stock-boot.img \
-  --sk-image release/R13/SK-haydn.img \
+  --sk-image release/R13-stable-5.4.302/SK-haydn.img \
   --vendor-boot vendor_boot.img \
   -o SK-haydn-injected.img
 ```
@@ -20,7 +20,7 @@ python tools/inject_boot.py \
   --stock reference-boot.img \
   --kernel Image \
   --vendor-boot vendor_boot-6.18.img \
-  --sk-image release/R13/SK-haydn.img \
+  --sk-image release/R13-stable-5.4.302/SK-haydn.img \
   -o SK-haydn-R14.img
 ```
 

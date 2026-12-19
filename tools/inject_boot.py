@@ -566,7 +566,7 @@ def build_injected(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stock", required=True, type=Path, help="target haydn boot.img (192 MiB, boot v3)")
-    parser.add_argument("--sk-image", type=Path, default=Path(__file__).resolve().parent.parent / "release/R13/SK-haydn.img",
+    parser.add_argument("--sk-image", type=Path, default=Path(__file__).resolve().parent.parent / "release/R13-stable-5.4.302/SK-haydn.img",
                         help="donor SK image to extract runtime payload from")
     parser.add_argument("--vendor-boot", type=Path, help="optional vendor_boot.img to borrow matching .ko modules")
     parser.add_argument("--kernel", type=Path, help="optional uncompressed arm64 kernel Image to replace stock kernel")

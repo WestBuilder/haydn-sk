@@ -19,11 +19,11 @@
 python tools/inject_boot.py \
   --stock D:/Download/1/2/3/images/boot.img \
   --vendor-boot D:/Download/1/2/3/images/vendor_boot.img \
-  --sk-image release/R13/SK-haydn.img \
-  -o release/Official-Boot/SK-haydn-official-5.4.274.img
+  --sk-image release/R13-stable-5.4.302/SK-haydn.img \
+  -o release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274.img
 ```
 
-当前产物 `release/Official-Boot/SK-haydn-official-5.4.274.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）已离线生成并通过镜像结构/刷入脚本检查，内核与官方 boot 完全一致；但官方 stock ramdisk 没有 TWRP 的 keymaster/gatekeeper 服务栈，且缺少触摸/电量模块，实机 FBE 解密和触摸可能不可用，详见 `docs/BOOT_INJECT.md`。
+当前产物 `release/OfficialBoot-candidate-5.4.274/SK-haydn-official-5.4.274.img`（SHA-256 `3d46f901955cf960b86e4af04454201427acee70cddf85b63618668aceada24f`）已离线生成并通过镜像结构/刷入脚本检查，内核与官方 boot 完全一致；但官方 stock ramdisk 没有 TWRP 的 keymaster/gatekeeper 服务栈，且缺少触摸/电量模块，实机 FBE 解密和触摸可能不可用，详见 `docs/BOOT_INJECT.md`。
 
 ## R14（6.18 内核）
 
@@ -39,10 +39,10 @@ python tools/inject_boot.py \
   --stock <haydn-boot-v3-base.img> \
   --kernel Image \
   --vendor-boot vendor_boot-6.18.img \
-  --sk-image release/R13/SK-haydn.img \
-  -o release/R14/SK-haydn-R14.img
+  --sk-image release/R13-stable-5.4.302/SK-haydn.img \
+  -o release/R14-candidate-6.18.65/SK-haydn-R14.img
 ```
 
-当前已生成候选镜像 `release/R14/SK-haydn-R14.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`），内核与模块 vermagic 均为 `6.18.65-android17-5-g18a4cdc8899c`，但尚未实机验证。
+当前已生成候选镜像 `release/R14-candidate-6.18.65/SK-haydn-R14.img`（SHA-256 `09d801a9d3b0f17ea94fe19d2bbdb653addc1c4faed7370302f0c6d92c19fc07`），内核与模块 vermagic 均为 `6.18.65-android17-5-g18a4cdc8899c`，但尚未实机验证。
 
 注意：release 资产文件外层带 multipart 表单头，下载后需从 `VNDRBOOT`/`ANDROID!` 魔数处截取原始镜像长度后再使用。
