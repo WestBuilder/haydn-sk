@@ -8,6 +8,11 @@
 | `R14-candidate-6.18.65` | 6.18 内核接入候选版 | 6.18.65 (momo54181) | 已生成离线镜像，未实机验证 |
 | `OfficialBoot-candidate-5.4.274` | 官方 OS1.0.15 `boot.img` 注入 SK 的候选版 | 5.4.274-qgki（官方原版） | 已生成离线镜像，未实机验证；缺触摸/电量模块与 keymaster 栈 |
 
+## Root 说明
+
+- **R13、R14 自带 root**，可直接搭配 **ReSukiSU 管理器**（如 `ReSukiSU v4.2.0-rc1 arm64-v8a`）使用，无需再手动修复 root。
+- **OfficialBoot 不预置可用 root**，适合想自己修复/集成 root 的用户；如果你要自己动手修 root，请选 Official 版。
+
 ## GitHub Release 下载
 
 | 文件夹 | Release 页面 | 镜像直链 |
