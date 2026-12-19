@@ -75,6 +75,7 @@ python tools/flash_sk.py --flash --both-slots
 ## 上游贡献说明
 
 - **SK 基础方案贡献**：上游 [`kirklin`](https://github.com/kirklin) 的 Skyward / SK 项目提供了 recovery 前端、UI、模块和基础架构。本项目在其基础上补齐了 haydn 这种 **Virtual A/B、无独立 recovery 分区** 机型的整套适配方案（见 `docs/UPSTREAM_KIRKLIN.md`）。
+- **R13 5.4 内核贡献**：R13 稳定版使用的 `5.4.302-HoshinoNeko` 内核来自 **HoshinoNeko**；本项目在其内核与 SK 运行环境上完成 haydn 适配、FBE 解密、保留/回刷 SK 与打包封装。
 - **6.18 内核贡献**：R14 使用 [`momo54181/android_kernel_xiaomi_sm8350_haydn-6.18`](https://github.com/momo54181/android_kernel_xiaomi_sm8350_haydn-6.18) 的 Linux 6.18 haydn 内核与模块化驱动，本项目只取其内核能力，并在 SK recovery 侧完成模块打包与适配（见 `docs/KERNEL_6.18.md`）。
 
 ## 目录
@@ -96,5 +97,6 @@ python tools/flash_sk.py --flash --both-slots
 ## 许可与致谢
 
 - Skyward/SK 基础方案：© kirklin 及上游贡献者，遵循其原始许可。
+- R13 5.4.302 内核：© HoshinoNeko 及上游贡献者，遵循其原始许可与 GPL 义务。
 - Linux 6.18 haydn 内核：© momo54181 及 Linux/Android 内核贡献者，GPL-2.0。
 - 本项目仅分发自行构建的恢复镜像与 patch/脚本；内核源代码请遵循 GPL-2.0 从其上游仓库获取。
