@@ -55,3 +55,5 @@ python tools/inject_boot.py \
 注意：模块按目标 ramdisk 现有目录 `vendor/lib/modules/1.1` 原地替换；`msm_drm` 会从 `/proc/cmdline` 提取 `msm_drm.*` 参数后 `insmod`；启动脚本会在加载 ADSP 前 `setenforce 0`，并把电量节点等待时间延长到 15 秒，避免 6.18 下 SELinux 拦截固件加载及过早卸载 `/firmware`。
 
 注意：release 资产文件外层带 multipart 表单头，下载后需从 `VNDRBOOT`/`ANDROID!` 魔数处截取原始镜像长度后再使用。
+
+兼容性：6.18 目前仅在澎湃 4 上实测刷入并正常开机成功，其他系统尚未测试；非澎湃 4 不建议直接作为日常 boot 使用。

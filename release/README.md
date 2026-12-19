@@ -4,9 +4,15 @@
 
 | 文件夹 | 含义 | 内核 | 状态 |
 |---|---|---|---|
-| `R13-stable-5.4.302` | 稳定版 SK recovery，日常首选 | 5.4.302 (HoshinoNeko) | 已实机验证（OS1.0.15 FBE 无密码解密、刷包后保留 SK） |
-| `R14-candidate-6.18.65` | 6.18 内核接入版 | 6.18.65 (momo54181) | 已实机验证（SK UI、触摸/显示、ADSP/电量、KeyMint、FBE 解密） |
-| `OfficialBoot-candidate-5.4.274` | 官方 OS1.0.15 `boot.img` 注入 SK 版 | 5.4.274-qgki（官方原版） | 已实机验证（保留官方内核与 boot 头；完整 SK ramdisk + 5.4.274 匹配模块；触摸/电量/KeyMint/FBE 解密） |
+| `R13-stable-5.4.302` | 稳定版 SK recovery，日常首选 | 5.4.302 (HoshinoNeko) | 已实机验证（OS1.0.15 FBE 无密码解密、刷包后保留 SK；5.4 系基本适配常见系统） |
+| `R14-candidate-6.18.65` | 6.18 内核接入版 | 6.18.65 (momo54181) | SK recovery 已实机验证；6.18 目前仅在澎湃 4 上实测刷入成功，其他系统尚未测试 |
+| `OfficialBoot-candidate-5.4.274` | 官方 OS1.0.15 `boot.img` 注入 SK 版 | 5.4.274-qgki（官方原版） | 已实机验证（保留官方内核与 boot 头；完整 SK ramdisk + 5.4.274 匹配模块；触摸/电量/KeyMint/FBE 解密；5.4 系基本适配常见系统） |
+
+## 系统兼容性说明
+
+- **R14 6.18**：目前仅在澎湃 4 上实测刷入并正常开机成功，其他系统尚未测试；非澎湃 4 不建议直接当作日常 boot 使用。
+- **R13 5.4.302 和 OfficialBoot 5.4.274**：均为 5.4 系，基本适配常见系统；官方澎湃 1（OS1.0.15）优先使用 OfficialBoot。
+- 刷入前先备份原 boot；若刷后无法开机，刷回原 boot 即可。
 
 ## Root 说明
 

@@ -4,5 +4,6 @@
 - 镜像：`SK-haydn-official-5.4.274-SK.img`
 - SHA-256：`8084ca02d3445a094461364733e494f47af262e797c2ce57236fcc8011ce5c1d`
 - 状态：已实机验证。进入 SK UI、触摸/显示、电量节点、KeyMint 4.1、FBE 解密均已通过；内核与官方 boot 完全一致。
+- 兼容性：5.4 系，基本适配常见系统；官方澎湃 1（OS1.0.15）优先使用本版本。
 - Root：**不预置可用 root**；适合想自己修复/集成 root 的用户，如需自行修复 root 请使用本版本。
 - 注意：**该文件是注入 SK 后的 recovery 镜像，不是官方原版 boot，不能用于恢复原厂 boot；恢复原厂请刷自己备份的原 `boot.img` 或官方 fastboot 包里的 `boot.img`。若刷后不开机，刷回原 boot。**
