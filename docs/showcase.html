@@ -4,66 +4,58 @@
 <meta charset="utf-8">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1600px; height: 820px; overflow: hidden; }
+  html, body { width: 1470px; height: 662px; overflow: hidden; }
   body {
     background: #0b1220;
-    background-image: radial-gradient(900px 420px at 50% -10%, rgba(99,102,241,.22), transparent 70%),
-                      radial-gradient(700px 360px at 88% 110%, rgba(56,189,248,.10), transparent 70%);
-    color: #e2e8f0;
-    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
-    padding: 28px 70px 24px;
+    color: #e5e7eb;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    padding: 8px 17px 0;
   }
-  .top { height: 74px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: baseline; gap: 16px; }
-  .brand h1 { font-size: 34px; font-weight: 800; letter-spacing: .5px; color: #fff; }
-  .brand h1 span { color: #818cf8; }
-  .brand p { font-size: 15px; color: #94a3b8; }
-  .badge { font-size: 13px; color: #c7d2fe; border: 1px solid rgba(129,140,248,.45); background: rgba(79,70,229,.16); padding: 8px 14px; border-radius: 999px; }
-  .row { display: flex; gap: 25px; justify-content: center; margin-top: 10px; }
+  .row { display: flex; gap: 24px; justify-content: center; }
   .item { width: 268px; }
   .phone {
-    width: 268px; height: 604px; border-radius: 12px; overflow: hidden;
-    background: #f5f6f8; box-shadow: 0 20px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08);
-    position: relative; display: flex; flex-direction: column;
+    width: 268px; height: 602px; border-radius: 5px; overflow: hidden;
+    background: #f5f6f8; position: relative; display: flex; flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
   }
-  .cap { text-align: center; margin-top: 16px; font-size: 17px; color: #e2e8f0; letter-spacing: 1px; }
-  .status { height: 28px; padding: 7px 14px 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; color: #111827; }
-  .status .icons { letter-spacing: 1px; font-size: 9px; }
-  .splash { background: linear-gradient(145deg, #c7b6ff 0%, #e9b9e6 36%, #f6c6ee 55%, #b9ceff 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .splash .word { font-size: 39px; font-weight: 600; color: #7a2448; letter-spacing: .5px; }
-  .splash .sub { margin-top: 12px; font-size: 12px; letter-spacing: 3px; color: rgba(122,36,72,.62); }
-  .screen { flex: 1; display: flex; flex-direction: column; background: #f5f6f8; }
-  .nav { height: 52px; padding: 0 14px; display: flex; align-items: center; font-size: 25px; color: #1f2937; font-weight: 300; }
-  .unlock-title { text-align: center; margin-top: 2px; }
-  .unlock-title h2 { font-size: 18px; color: #111827; font-weight: 700; }
+  .cap { text-align: center; margin-top: 12px; font-size: 18px; color: #e5e7eb; letter-spacing: .5px; }
+  .status { height: 26px; padding: 6px 15px 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; color: #111827; flex: none; }
+  .status .icons { font-size: 9px; letter-spacing: 1px; }
+  .splash { background: linear-gradient(140deg, #c9b8ff 0%, #e7b8e5 38%, #f5c7ee 56%, #bdd0ff 100%); align-items: center; justify-content: center; }
+  .splash .word { font-size: 40px; font-weight: 500; color: #7b2346; letter-spacing: .2px; }
+  .screen { flex: 1; display: flex; flex-direction: column; background: #f5f6f8; min-height: 0; }
+  .nav { height: 48px; padding: 0 13px; display: flex; align-items: center; font-size: 24px; color: #1f2937; font-weight: 300; flex: none; }
+  .unlock-title { text-align: center; margin-top: 6px; }
+  .unlock-title h2 { font-size: 17px; color: #111827; font-weight: 600; letter-spacing: .2px; }
   .unlock-title p { font-size: 10px; color: #9ca3af; margin-top: 7px; }
   .nopin { text-align: center; color: #3b82f6; font-size: 11px; margin-top: 108px; }
-  .pinwrap { margin-top: 42px; display: grid; grid-template-columns: repeat(3, 58px); gap: 18px 20px; justify-content: center; }
-  .key { width: 58px; height: 58px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.07); display: flex; align-items: center; justify-content: center; font-size: 23px; color: #111827; font-weight: 500; }
-  .key.blue { background: #3b82f6; color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 4px 12px rgba(59,130,246,.35); }
-  .pinbottom { margin-top: 18px; padding: 0 42px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #3b82f6; }
-  .pinbottom .zero { width: 58px; height: 58px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.07); display: flex; align-items: center; justify-content: center; font-size: 23px; color: #111827; }
-  .pw-nopin { margin-top: auto; margin-bottom: 16px; text-align: center; color: #3b82f6; font-size: 11px; }
-  .keyboard { background: #d1d5db; padding: 9px 5px 12px; }
+  .pinwrap { margin-top: 42px; display: grid; grid-template-columns: repeat(3, 58px); gap: 17px 20px; justify-content: center; }
+  .key { width: 58px; height: 58px; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(15,23,42,.10); display: flex; align-items: center; justify-content: center; font-size: 23px; color: #111827; font-weight: 400; }
+  .key.blue { background: #3b82f6; color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 3px 10px rgba(59,130,246,.35); }
+  .pinbottom { margin-top: 17px; padding: 0 38px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #3b82f6; }
+  .pinbottom .zero { width: 58px; height: 58px; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(15,23,42,.10); display: flex; align-items: center; justify-content: center; font-size: 23px; color: #111827; font-weight: 400; }
+  .pw-nopin { margin-top: auto; margin-bottom: 15px; text-align: center; color: #3b82f6; font-size: 11px; }
+  .keyboard { background: #cfd3d9; padding: 8px 4px 11px; flex: none; }
   .krow { display: flex; justify-content: center; gap: 4px; margin-bottom: 7px; }
-  .k { height: 31px; flex: 1; background: #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #111827; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
-  .k.mod { flex: 1.35; background: #adb5bd; font-size: 11px; }
-  .k.blue { background: #3b82f6; color: #fff; font-size: 11px; font-weight: 700; }
-  .patternwrap { margin-top: 166px; display: grid; grid-template-columns: repeat(3, 18px); gap: 76px 78px; justify-content: center; }
+  .k { height: 31px; flex: 1; background: #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #111827; box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+  .k.mod { flex: 1.4; background: #aeb5bd; font-size: 12px; }
+  .k.blue { background: #3b82f6; color: #fff; font-size: 11px; font-weight: 600; }
+  .patternwrap { margin-top: 86px; display: grid; grid-template-columns: repeat(3, 18px); gap: 96px 78px; justify-content: center; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; }
-  .patbottom { margin-top: auto; margin-bottom: 42px; text-align: center; color: #3b82f6; font-size: 11px; }
-  .home { background: #f2f3f5; padding: 0 10px 10px; }
-  .home .head { padding: 6px 6px 8px; }
-  .home .head h2 { font-size: 24px; color: #0f172a; font-weight: 700; letter-spacing: .2px; }
-  .card { background: #fff; border-radius: 15px; margin-bottom: 9px; overflow: hidden; box-shadow: 0 2px 7px rgba(15,23,42,.05); }
-  .dev { display: flex; align-items: center; padding: 9px 10px; }
-  .dev .ic { width: 29px; height: 29px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 15px; margin-right: 10px; }
-  .dev .txt { flex: 1; font-size: 12px; font-weight: 600; color: #111827; line-height: 1.3; }
+  .patbottom { margin-top: auto; margin-bottom: 26px; text-align: center; color: #3b82f6; font-size: 11px; }
+  .home { background: #f2f3f5; padding: 0 10px 9px; }
+  .home .head { padding: 4px 6px 8px; }
+  .home .head h2 { font-size: 24px; color: #0f172a; font-weight: 500; letter-spacing: .2px; }
+  .card { background: #fff; border-radius: 15px; margin-bottom: 8px; overflow: hidden; box-shadow: 0 1px 5px rgba(15,23,42,.06); }
+  .dev { display: flex; align-items: center; padding: 8px 10px; height: 49px; }
+  .dev .ic { width: 30px; height: 30px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex: none; }
+  .dev .txt { flex: 1; font-size: 12px; font-weight: 500; color: #111827; line-height: 1.25; }
   .dev .txt small { display: block; font-size: 9px; color: #9ca3af; font-weight: 400; margin-top: 2px; }
-  .rowitem { height: 33px; padding: 0 10px; display: flex; align-items: center; font-size: 12px; color: #111827; }
+  .rowitem { height: 32px; padding: 0 9px; display: flex; align-items: center; font-size: 12px; color: #111827; }
   .rowitem + .rowitem { border-top: 1px solid #f3f4f6; }
-  .rowitem .ic { width: 23px; height: 23px; border-radius: 6px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-right: 9px; flex: none; }
-  .rowitem .label { flex: 1; font-weight: 500; }
+  .rowitem .ic { width: 22px; height: 22px; border-radius: 6px; color: #fff; display: flex; align-items: center; justify-content: center; margin-right: 9px; flex: none; }
+  .rowitem .ic svg { width: 13px; height: 13px; display: block; }
+  .rowitem .label { flex: 1; font-weight: 400; }
   .rowitem .state { font-size: 10px; color: #9ca3af; margin-right: 5px; }
   .chev { color: #cbd5e1; font-size: 14px; line-height: 1; }
   .blue { background: #3b82f6; } .indigo { background: #6366f1; } .green { background: #22c55e; }
@@ -71,25 +63,16 @@
 </style>
 </head>
 <body>
-  <div class="top">
-    <div class="brand">
-      <h1>Haydn <span>SK</span></h1>
-      <p>Redmi K40 Pro / Mi 11i · Virtual A/B · FBE 解密 · Linux 6.18 / 5.4</p>
-    </div>
-    <div class="badge">Skyward SK · 实机验证</div>
-  </div>
-
   <div class="row">
-    <!-- 1 splash -->
+    <!-- 启动动画 -->
     <div class="item">
       <div class="phone splash">
         <div class="word">Skyward</div>
-        <div class="sub">HAYDN SK</div>
       </div>
       <div class="cap">启动动画</div>
     </div>
 
-    <!-- 2 PIN -->
+    <!-- PIN 码 -->
     <div class="item">
       <div class="phone">
         <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
@@ -108,7 +91,7 @@
       <div class="cap">PIN 码</div>
     </div>
 
-    <!-- 3 password -->
+    <!-- 锁屏密码 -->
     <div class="item">
       <div class="phone">
         <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
@@ -127,7 +110,7 @@
       <div class="cap">锁屏密码</div>
     </div>
 
-    <!-- 4 pattern -->
+    <!-- 图案 -->
     <div class="item">
       <div class="phone">
         <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
@@ -145,37 +128,39 @@
       <div class="cap">图案</div>
     </div>
 
-    <!-- 5 home -->
+    <!-- 首页 -->
     <div class="item">
       <div class="phone home">
         <div class="status"><span>12:00</span><span class="icons">A ▣</span></div>
         <div class="head"><h2>Skyward</h2></div>
         <div class="card">
           <div class="dev">
-            <div class="ic" style="color:#9ca3af;font-size:17px;">▯</div>
+            <div class="ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            </div>
             <div class="txt">Redmi K40 Pro<small>haydn</small></div>
             <div class="chev">›</div>
           </div>
         </div>
         <div class="card">
-          <div class="rowitem"><div class="ic blue">◇</div><div class="label">解密</div><div class="state">已解密</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic blue">▤</div><div class="label">文件管理</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic blue">▣</div><div class="label">模块管理</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic indigo">◆</div><div class="label">应用管理</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.6-1.2"/></svg></div><div class="label">解密</div><div class="state">已解密</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="label">文件管理</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></svg></div><div class="label">模块管理</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic indigo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div><div class="label">应用管理</div><div class="chev">›</div></div>
         </div>
         <div class="card">
-          <div class="rowitem"><div class="ic green">↑</div><div class="label">安装刷机</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic blue">＋</div><div class="label">创建备份</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic violet">↺</div><div class="label">恢复备份</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div><div class="label">安装刷机</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/></svg></div><div class="label">创建备份</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic violet"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><path d="M12 8v5l3 2"/></svg></div><div class="label">恢复备份</div><div class="chev">›</div></div>
         </div>
         <div class="card">
-          <div class="rowitem"><div class="ic indigo">▧</div><div class="label">混合镜像管理</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic slate">⋯</div><div class="label">高级工具</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic slate">◎</div><div class="label">选项设置</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic indigo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M7 20h12a2 2 0 0 0 2-2V8"/></svg></div><div class="label">混合镜像管理</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic slate"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="12" r="1"/></svg></div><div class="label">高级工具</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic slate"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div><div class="label">选项设置</div><div class="chev">›</div></div>
         </div>
         <div class="card" style="margin-bottom:0">
-          <div class="rowitem"><div class="ic orange">⏻</div><div class="label">重启</div><div class="state">系统</div><div class="chev">›</div></div>
-          <div class="rowitem"><div class="ic red">⌫</div><div class="label">清除数据</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic orange"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></div><div class="label">重启</div><div class="state">系统</div><div class="chev">›</div></div>
+          <div class="rowitem"><div class="ic red"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></div><div class="label">清除数据</div><div class="chev">›</div></div>
         </div>
       </div>
       <div class="cap">首页</div>
