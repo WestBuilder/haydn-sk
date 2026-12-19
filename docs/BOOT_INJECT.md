@@ -1,5 +1,7 @@
 # 通用 K40 Pro boot 注入
 
+> **⚠️👉 如果 R13、R14、OfficialBoot 三个现成镜像都不适配你的系统，请直接使用本工具（`tools/make_sk.py` / `tools/inject_boot.py`）自行适配；也可以把 `AI_WORKFLOW.md` 发给 AI，按工作流自动生成适配镜像。**
+
 `tools/inject_boot.py` 用于把 R13 SK 运行文件注入到任意 haydn（Redmi K40 Pro / Mi 11i）
 192 MiB `boot.img`，保留目标 boot 的内核、boot 头和原有 ramdisk 文件，不需要等每个系统包单独适配。
 

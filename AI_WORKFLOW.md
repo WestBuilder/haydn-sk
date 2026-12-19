@@ -1,5 +1,7 @@
 # AI 适配工作流：让 AI 直接为 haydn 生成可解密的 SK 镜像
 
+> **⚠️👉 如果 R13、R14、OfficialBoot 三个现成镜像都不适配你的系统，直接使用本工作流：把 `AI_WORKFLOW.md` 发给支持执行命令的 AI，让 AI 调用 `tools/make_sk.py` 生成并校验适配镜像。**
+
 本文档用于直接发给支持命令行/代码执行的 AI 助手（Claude Code、Codex、Cursor、豆包等）。
 它约束 AI 使用本项目的一键脚本完成制作、校验和汇报，不靠猜模块或手工拼镜像。
 

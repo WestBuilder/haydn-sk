@@ -1,5 +1,7 @@
 # Haydn SK — Skyward recovery for Redmi K40 Pro / Mi 11i (haydn)
 
+简体中文 | [English](README.en.md)
+
 <p align="center">
   <img src="docs/showcase.png" alt="Haydn SK 界面预览：启动动画、PIN 码、锁屏密码、图案、首页" width="100%">
 </p>
@@ -48,6 +50,9 @@ GitHub Release 直链（192 MiB 镜像 + `.sha256`）：
 
 ## 通用 boot 注入（一键脚本）
 
+> **⚠️👉 如果 R13、R14、OfficialBoot 这三个现成镜像都不适配你的系统，别硬刷！**
+> **请自行使用下面的 `tools/make_sk.py` 一键适配，或者直接把 `AI_WORKFLOW.md` 发给 AI，让 AI 按工作流生成适配你系统的 SK 镜像。**
+
 ```text
 # 最简：自动搜索 ROM 目录/同目录 vendor_boot/已连接同内核设备
 python tools/make_sk.py --boot stock-boot.img --rom-dir <ROM解包目录> -o SK-haydn-myboot-SK.img
@@ -58,6 +63,8 @@ python tools/make_sk.py --boot stock-boot.img --module-dir my-modules -o SK-hayd
 `make_sk.py` 会自动补全 SK/TWRP 运行环境、寻找匹配模块、校验关键模块与 `vermagic`、生成 `.sha256`，失败会直接停止并说明缺少什么；可选 `--flash` 在制作成功后调用 `flash_sk.py` 刷入。底层仍可使用 `tools/inject_boot.py` 和 `tools/pull_modules.py`，详见 `docs/BOOT_INJECT.md`。
 
 ### 给 AI 模型适配
+
+> **👉 不想自己调工具？直接使用 AI 工作流：把根目录的 `AI_WORKFLOW.md` 发给支持执行命令的 AI，让 AI 自动调用 `make_sk.py` 生成并校验适配镜像。**
 
 直接把根目录的 `AI_WORKFLOW.md` 发给支持执行命令的 AI，或复制其中“直接复制给 AI 的提示词”，AI 会按固定工作流调用 `make_sk.py` 生成并校验镜像。
 
@@ -91,6 +98,7 @@ python tools/flash_sk.py --flash --both-slots
 ## 目录
 
 - `release/README.md`：三个发布文件夹的说明和刷回原 boot 提示
+- `README.en.md`：英文版 README
 - `release/R13-stable-5.4.302/`：稳定版（5.4.302，已实机验证）
 - `release/R14-candidate-6.18.65/`：6.18 内核版（已实机验证）
 - `release/OfficialBoot-candidate-5.4.274/`：官方 OS1.0.15 boot 注入版（已实机验证）
